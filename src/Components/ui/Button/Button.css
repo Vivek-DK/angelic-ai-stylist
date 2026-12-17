@@ -1,0 +1,90 @@
+.ag-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ag-space-2);
+  min-height: var(--ag-touch-target);
+  padding: 0 var(--ag-space-6);
+  border: 1px solid transparent;
+  border-radius: var(--ag-radius-pill);
+  font-family: var(--ag-font-body);
+  font-size: var(--ag-text-sm);
+  font-weight: var(--ag-weight-medium);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--ag-duration-fast) var(--ag-ease-out),
+    border-color var(--ag-duration-fast) var(--ag-ease-out),
+    color var(--ag-duration-fast) var(--ag-ease-out);
+}
+
+.ag-button--sm { min-height: 36px; padding: 0 var(--ag-space-4); font-size: var(--ag-text-xs); }
+.ag-button--lg { min-height: 52px; padding: 0 var(--ag-space-8); font-size: var(--ag-text-md); }
+
+.ag-button--primary {
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
+}
+.ag-button--primary:hover:not(:disabled) { background: var(--ag-primary-hover); }
+
+.ag-button--secondary {
+  background: transparent;
+  color: var(--ag-text);
+  border-color: var(--ag-border-strong);
+}
+.ag-button--secondary:hover:not(:disabled) { background: var(--ag-secondary-hover); }
+
+.ag-button--quiet {
+  background: transparent;
+  color: var(--ag-text);
+  padding: 0 var(--ag-space-3);
+}
+.ag-button--quiet:hover:not(:disabled) { background: var(--ag-secondary-hover); }
+
+.ag-button--danger {
+  background: transparent;
+  color: var(--ag-danger);
+  border-color: var(--ag-danger);
+}
+.ag-button--danger:hover:not(:disabled) { background: var(--ag-danger-surface); }
+
+.ag-button--full { width: 100%; }
+
+.ag-button--icon {
+  width: var(--ag-touch-target);
+  padding: 0;
+}
+.ag-button--icon.ag-button--sm { width: 36px; }
+.ag-button--icon.ag-button--lg { width: 52px; }
+
+.ag-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.ag-button--loading:disabled { opacity: 0.8; cursor: progress; }
+
+.ag-button__icon {
+  display: inline-flex;
+  font-size: 1.1em;
+}
+
+.ag-button__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ag-spin 0.8s linear infinite;
+}
+
+@keyframes ag-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Reduced motion: the spinner stays visible as a static arc. */
+@media (prefers-reduced-motion: reduce) {
+  .ag-button { transition: none; }
+  .ag-button__spinner { animation: none; }
+}

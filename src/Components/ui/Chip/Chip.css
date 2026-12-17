@@ -1,0 +1,37 @@
+.ag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ag-space-2);
+  min-height: 32px;
+  padding: 0 var(--ag-space-4);
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius-pill);
+  background: var(--ag-surface);
+  color: var(--ag-text);
+  font-family: var(--ag-font-body);
+  font-size: var(--ag-text-sm);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ag-chip--interactive {
+  min-height: var(--ag-touch-target);
+  cursor: pointer;
+  transition: background-color var(--ag-duration-fast) var(--ag-ease-out);
+}
+
+.ag-chip--interactive:hover:not(.ag-chip--selected) { background: var(--ag-secondary-hover); }
+
+/* Selected state changes fill and weight; Chip.jsx also sets aria-pressed. */
+.ag-chip--selected {
+  background: var(--ag-primary);
+  border-color: var(--ag-primary);
+  color: var(--ag-on-primary);
+  font-weight: var(--ag-weight-semibold);
+}
+
+.ag-chip__icon { display: inline-flex; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-chip--interactive { transition: none; }
+}

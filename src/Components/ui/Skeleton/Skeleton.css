@@ -1,0 +1,48 @@
+.ag-skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--ag-skeleton) 0%,
+    var(--ag-skeleton-shine) 50%,
+    var(--ag-skeleton) 100%
+  );
+  background-size: 200% 100%;
+  animation: ag-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.ag-skeleton--rect {
+  width: 100%;
+  height: 120px;
+  border-radius: var(--ag-radius-sm);
+}
+
+.ag-skeleton--circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.ag-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ag-space-2);
+  width: 100%;
+}
+
+.ag-skeleton--line {
+  height: 0.875rem;
+  border-radius: var(--ag-radius-pill);
+}
+
+@keyframes ag-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Reduced motion: a static placeholder, no shimmer. */
+@media (prefers-reduced-motion: reduce) {
+  .ag-skeleton {
+    animation: none;
+    background: var(--ag-skeleton);
+  }
+}

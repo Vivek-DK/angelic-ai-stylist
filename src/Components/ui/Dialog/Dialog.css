@@ -1,0 +1,77 @@
+.ag-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ag-space-6);
+  background: var(--ag-overlay);
+}
+
+.ag-dialog {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 2 * var(--ag-space-6));
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--ag-space-8);
+  border-radius: var(--ag-radius-lg);
+  background: var(--ag-surface);
+  color: var(--ag-text);
+  box-shadow: var(--ag-shadow-dialog);
+  font-family: var(--ag-font-body);
+  line-height: var(--ag-leading-body);
+}
+
+.ag-dialog:focus { outline: none; }
+
+.ag-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ag-space-4);
+}
+
+.ag-dialog__title {
+  margin: 0;
+  font-size: var(--ag-text-2xl);
+  color: var(--ag-text);
+}
+
+.ag-dialog__description {
+  margin: var(--ag-space-2) 0 0;
+  color: var(--ag-text-muted);
+  font-size: var(--ag-text-md);
+}
+
+.ag-dialog__body { margin-top: var(--ag-space-6); }
+
+.ag-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ag-space-3);
+  margin-top: var(--ag-space-8);
+}
+
+/* Bottom sheet on small screens */
+@media (max-width: 767px) {
+  .ag-dialog-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .ag-dialog {
+    max-width: none;
+    max-height: 90vh;
+    padding: var(--ag-space-6);
+    border-radius: var(--ag-radius-lg) var(--ag-radius-lg) 0 0;
+  }
+
+  .ag-dialog__actions {
+    flex-direction: column-reverse;
+  }
+
+  .ag-dialog__actions > * { width: 100%; }
+}

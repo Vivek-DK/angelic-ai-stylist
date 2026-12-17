@@ -1,0 +1,82 @@
+/* ==========================================
+   TAILWIND CSS (v4) — P1 shell styling
+   - No Preflight: Tailwind's reset is NOT imported, so legacy pages keep
+     their current rendering.
+   - Utilities are imported without a cascade layer, so normal specificity
+     applies against the unlayered legacy CSS.
+   - source(none) + explicit @source: utilities are generated only from the
+     new shell files, never from legacy markup.
+   - Colours, fonts and radii map onto the P0 tokens in tokens.css (the
+     single source of truth). Dark mode follows body.dark automatically.
+========================================== */
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" source(none);
+
+@source "../Components/Layout";
+@source "../Components/Navbar/Navbar.jsx";
+@source "../Components/Footer/Footer.jsx";
+@source "../Pages/NotFound";
+@source "../Pages/Analysis/Analysis.jsx";
+@source "../Components/Results/Results.jsx";
+@source "../Pages/ReportPage/ReportPage.jsx";
+@source "../Components/StyledReport/StyledReport.jsx";
+@source "../Components/ColorPalette";
+@source "../Pages/Dashborad/Dashborad.jsx";
+@source "../Components/HistoryCard";
+@source "../Components/UserProfile/UserProfile.jsx";
+@source "../Pages/Contact/Contact.jsx";
+@source "../Components/Auth";
+@source "../Pages/AuthForms/Login.jsx";
+@source "../Pages/AuthForms/Signup.jsx";
+
+/* `dark:` variant follows the existing body.dark class (not the OS setting). */
+@custom-variant dark (&:where(body.dark, body.dark *));
+
+@theme inline {
+  /* Remove Tailwind's default palette: only semantic Angelic colours exist. */
+  --color-*: initial;
+
+  --color-background: var(--ag-bg);
+  --color-surface: var(--ag-surface);
+  --color-surface-muted: var(--ag-surface-muted);
+  --color-surface-calm: var(--ag-surface-calm);
+  --color-highlight: var(--ag-surface-highlight);
+  --color-primary: var(--ag-text);
+  --color-secondary: var(--ag-text-muted);
+  --color-accent: var(--ag-primary);
+  --color-accent-hover: var(--ag-primary-hover);
+  --color-on-accent: var(--ag-on-primary);
+  --color-hover: var(--ag-secondary-hover);
+  --color-subtle: var(--ag-border);
+  --color-strong: var(--ag-border-strong);
+  --color-danger: var(--ag-danger);
+  --color-focus: var(--ag-focus);
+  --color-focus-halo: var(--ag-focus-halo);
+  --color-overlay: var(--ag-overlay);
+  --color-transparent: transparent;
+
+  --font-editorial: var(--ag-font-display);
+  --font-body: var(--ag-font-body);
+
+  --radius-sm: var(--ag-radius-sm);
+  --radius-md: var(--ag-radius-md);
+  --radius-lg: var(--ag-radius-lg);
+  --radius-pill: var(--ag-radius-pill);
+
+  --breakpoint-sm: 30rem;   /* 480 */
+  --breakpoint-md: 48rem;   /* 768 */
+  --breakpoint-lg: 64rem;   /* 1024 */
+  --breakpoint-xl: 80rem;   /* 1280 */
+  --breakpoint-2xl: 90rem;  /* 1440 */
+}
+
+/* ---------- Shell integration with the existing chatbot launcher ----------
+   When the mobile bottom navigation is shown (AppLayout below 768 px), lift
+   the existing launcher above the bar and the device safe area. The chat
+   panel (z-index 999) still opens above the bar (z-index 900). */
+@media (max-width: 767px) {
+  body.ag-has-bottom-nav .chat-launch-btn {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}

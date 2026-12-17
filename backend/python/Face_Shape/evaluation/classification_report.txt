@@ -1,0 +1,30 @@
+ANGELIC — FACE SHAPE BASELINE EVALUATION
+============================================================
+
+Expected images: 998
+Processed images: 997
+Skipped images: 1
+Accuracy: 45.74%
+
+Classification Report:
+
+              precision    recall  f1-score   support
+
+       Heart       0.45      0.46      0.45       200
+      Oblong       0.47      0.48      0.47       199
+        Oval       0.35      0.31      0.33       199
+       Round       0.42      0.40      0.41       199
+      Square       0.55      0.65      0.59       200
+
+    accuracy                           0.46       997
+   macro avg       0.45      0.46      0.45       997
+weighted avg       0.45      0.46      0.45       997
+
+
+Confusion Matrix:
+
+[[ 91  41  30  22  16]
+ [ 40  95  28  21  15]
+ [ 42  32  62  36  27]
+ [ 16  23  34  79  47]
+ [ 12  10  21  28 129]]
