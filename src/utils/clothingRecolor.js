@@ -128,6 +128,57 @@ const smoothstep = (e0, e1, x) => {
   return t * t * (3 - 2 * t);
 };
 
+// Splits the clothes into a darker and a lighter group (2-means on lightness).
+// A clear split, such as a dark jacket over a white shirt, means two garments:
+// only the larger one is recoloured and the other keeps its own colour.
+// Folds and shadows inside one garment are much closer than this, so a
+// single garment stays whole. Returns null when there is no clear split.
+const MIN_GARMENT_GAP = 35; // Lab lightness units between the two groups
+const MIN_GARMENT_SHARE = 0.12; // the smaller group must be at least this big
+
+const splitGarments = (L, alpha) => {
+  let lo = 100;
+  let hi = 0;
+  for (let i = 0; i < L.length; i++) {
+    if (alpha[i] < 0.5) continue;
+    if (L[i] < lo) lo = L[i];
+    if (L[i] > hi) hi = L[i];
+  }
+  if (hi - lo < MIN_GARMENT_GAP) return null;
+
+  let dark = lo + (hi - lo) * 0.25;
+  let light = lo + (hi - lo) * 0.75;
+  let wDark = 0;
+  let wLight = 0;
+  for (let iter = 0; iter < 12; iter++) {
+    let sDark = 0;
+    let sLight = 0;
+    wDark = 0;
+    wLight = 0;
+    const mid = (dark + light) / 2;
+    for (let i = 0; i < L.length; i++) {
+      const a = alpha[i];
+      if (a < 0.5) continue;
+      if (L[i] < mid) {
+        sDark += a * L[i];
+        wDark += a;
+      } else {
+        sLight += a * L[i];
+        wLight += a;
+      }
+    }
+    if (!wDark || !wLight) return null;
+    dark = sDark / wDark;
+    light = sLight / wLight;
+  }
+
+  const smaller = Math.min(wDark, wLight) / (wDark + wLight);
+  if (light - dark < MIN_GARMENT_GAP || smaller < MIN_GARMENT_SHARE) return null;
+  return wDark >= wLight
+    ? { main: dark, other: light }
+    : { main: light, other: dark };
+};
+
 
 // ---------- public API ----------
 
@@ -162,18 +213,36 @@ export const prepareRecolour = async (img, canvas, maxWidth = 900) => {
   }
 
   for (let i = 0; i < conf.length; i++) conf[i] = smoothstep(0.22, 0.62, conf[i]);
-  const alpha = boxBlur(conf, w, h, Math.max(1, Math.round(w / 300)));
+  const feather = Math.max(1, Math.round(w / 300));
+  let alpha = boxBlur(conf, w, h, feather);
 
   const L = new Float32Array(w * h);
   const d = original.data;
+  for (let i = 0, p = 0; i < L.length; i++, p += 4) {
+    if (alpha[i] >= 0.01) L[i] = rgbToLab(d[p], d[p + 1], d[p + 2])[0];
+  }
+  const coverage = alpha.reduce((s, a) => s + a, 0) / (w * h);
+
+  // Two garments (e.g. jacket and shirt): keep only the main one in the mask,
+  // with a soft hand-over between them.
+  const split = splitGarments(L, alpha);
+  if (split) {
+    const gap = Math.abs(split.other - split.main);
+    const keep = new Float32Array(w * h);
+    for (let i = 0; i < keep.length; i++) {
+      if (alpha[i] < 0.01) continue;
+      const t = (Math.abs(L[i] - split.other) - Math.abs(L[i] - split.main)) / gap;
+      keep[i] = alpha[i] * smoothstep(-0.15, 0.25, t);
+    }
+    alpha = boxBlur(keep, w, h, feather);
+  }
+
   let weight = 0;
   let sumL = 0;
-  for (let i = 0, p = 0; i < L.length; i++, p += 4) {
+  for (let i = 0; i < L.length; i++) {
     if (alpha[i] < 0.01) continue;
-    const lab = rgbToLab(d[p], d[p + 1], d[p + 2]);
-    L[i] = lab[0];
     weight += alpha[i];
-    sumL += alpha[i] * lab[0];
+    sumL += alpha[i] * L[i];
   }
   const meanL = weight ? sumL / weight : 50;
   let variance = 0;
@@ -182,7 +251,7 @@ export const prepareRecolour = async (img, canvas, maxWidth = 900) => {
   }
   const sdL = weight ? Math.sqrt(variance / weight) : 0;
 
-  return { ctx, w, h, original, alpha, L, meanL, sdL, coverage: weight / (w * h) };
+  return { ctx, w, h, original, alpha, L, meanL, sdL, coverage };
 };
 
 // Recolours the clothes on the state's canvas. Returns the time taken in ms.
@@ -209,8 +278,12 @@ export const renderColour = (state, hex) => {
     }
     let nL = Lt + (L[i] - meanL) * k;
     nL = nL < 0 ? 0 : nL > 100 ? 100 : nL;
-    // Shadows hold less colour; never more vivid than the swatch itself.
-    const s = Lt > 4 ? Math.min(1, Math.max(0.45, nL / Lt)) : 1;
+    // Shadows and highlights hold less colour (highlights fade towards white
+    // instead of glowing); never more vivid than the swatch itself.
+    const s =
+      nL <= Lt
+        ? Lt > 4 ? Math.max(0.45, nL / Lt) : 1
+        : 1 - 0.45 * smoothstep(Lt, 100, nL);
     labToRgb(nL, at * s, bt * s, px);
     o[p] = d[p] * (1 - a) + px[0] * a;
     o[p + 1] = d[p + 1] * (1 - a) + px[1] * a;
