@@ -7,7 +7,7 @@
    - source(none) + explicit @source: utilities are generated only from the
      new shell files, never from legacy markup.
    - Colours, fonts and radii map onto the P0 tokens in tokens.css (the
-     single source of truth). Dark mode follows body.dark automatically.
+     single source of truth). Light only (dark mode removed).
 ========================================== */
 
 @import "tailwindcss/theme.css" layer(theme);
@@ -30,8 +30,6 @@
 @source "../Pages/AuthForms/Login.jsx";
 @source "../Pages/AuthForms/Signup.jsx";
 
-/* `dark:` variant follows the existing body.dark class (not the OS setting). */
-@custom-variant dark (&:where(body.dark, body.dark *));
 
 @theme inline {
   /* Remove Tailwind's default palette: only semantic Angelic colours exist. */
@@ -54,6 +52,16 @@
   --color-focus: var(--ag-focus);
   --color-focus-halo: var(--ag-focus-halo);
   --color-overlay: var(--ag-overlay);
+  --color-brand: var(--ag-primary);
+  --color-brand-soft: var(--ag-primary-soft);
+  --color-label: var(--ag-label);
+  --color-link: var(--ag-link);
+  --color-soft: var(--ag-border-soft);
+  --color-sand: var(--ag-sand);
+  --color-gold-soft: var(--ag-gold-soft);
+  --color-sage-soft: var(--ag-sage-soft);
+  --color-peach-soft: var(--ag-peach-soft);
+  --color-success: var(--ag-success);
   --color-transparent: transparent;
 
   --font-editorial: var(--ag-font-display);
@@ -63,6 +71,9 @@
   --radius-md: var(--ag-radius-md);
   --radius-lg: var(--ag-radius-lg);
   --radius-pill: var(--ag-radius-pill);
+
+  --shadow-card: var(--ag-shadow);
+  --shadow-lift: var(--ag-shadow-lg);
 
   --breakpoint-sm: 30rem;   /* 480 */
   --breakpoint-md: 48rem;   /* 768 */

@@ -59,12 +59,11 @@ const MarkdownRenderer = ({ content }) => {
             <span className="md-link-removed">{children}</span>
           ),
         img: ({ alt }) => (alt ? <span className="md-image-removed">{alt}</span> : null),
-        code: ({ node, inline, className, children, ...props }) =>
-          inline ? (
-            <code className="md-inline-code" {...props}>{children}</code>
-          ) : (
-            <pre className="md-code-block"><code {...props}>{children}</code></pre>
-          ),
+        // react-markdown 10 no longer passes `inline`: fenced blocks arrive as
+        // <pre><code>, so the block styling lives on `pre` and every `code`
+        // gets the same class (reset inside .md-code-block in the CSS).
+        pre: ({ children }) => <pre className="md-code-block">{children}</pre>,
+        code: ({ children }) => <code className="md-inline-code">{children}</code>,
         blockquote: ({ node, ...props }) => <blockquote className="md-blockquote" {...props} />,
         hr: () => <hr className="md-hr" />,
         br: () => <br />,

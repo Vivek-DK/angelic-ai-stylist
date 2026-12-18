@@ -1,98 +1,125 @@
 /* ==========================================
-   ANGELIC DESIGN TOKENS (P0)
+   ANGELIC DESIGN TOKENS (P0, restyled to "Atelier Light" in U0)
    Additive only: every name is prefixed `ag-`, so the existing theme
-   variables in index.css and existing pages are unaffected. Light values
-   live on :root; the warm espresso dark theme hooks into the existing
-   `body.dark` class set by App.jsx.
+   variables in index.css and existing pages are unaffected. Light only:
+   dark mode was removed on 2026-12-18 at the user's request.
 ========================================== */
 
 /* ---------- Fonts (self-hosted, OFL 1.1 — see public/fonts/README.md) ---------- */
 
 @font-face {
-  font-family: "Inter";
+  font-family: "Manrope";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Inter";
+  font-family: "Manrope";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Fraunces";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2");
+  src: url("/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Fraunces";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/cormorant-garamond-latin-ext-wght-normal.woff2") format("woff2");
+  src: url("/fonts/fraunces-latin-ext-wght-normal.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Fraunces";
   font-style: italic;
-  font-weight: 300 700;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("/fonts/cormorant-garamond-latin-wght-italic.woff2") format("woff2");
+  src: url("/fonts/fraunces-latin-wght-italic.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ---------- Light theme (default) ---------- */
+/* ---------- "Atelier Light" theme (default) ----------
+   Ivory and white surfaces, Mulberry brand colour, antique-gold labels.
+   Solid colours only, no gradients. Text colours are 4.5:1 or higher. */
 
 :root {
   /* Brand palette */
-  --ag-ivory: #F6F1EA;
-  --ag-taupe: #B39A87;          /* decorative only: 2.4:1 on ivory, never text */
-  --ag-taupe-ink: #6E5A4B;      /* accessible taupe text: 5.8:1 on ivory */
-  --ag-espresso: #302923;
-  --ag-blush: #E9D8CF;
-  --ag-sage: #DDE8DE;
-  --ag-butter: #F6D978;         /* colour-analysis highlight only */
+  --ag-ivory: #FAF8F5;
+  --ag-sand: #F2EDE6;
   --ag-white: #FFFFFF;
+  --ag-ink: #1C1A22;            /* 16.2:1 on white */
+  --ag-slate-plum: #5E5866;     /* 6.5:1 on white */
+  --ag-mulberry: #6D1F4E;       /* 10.7:1 on white */
+  --ag-mulberry-dk: #561740;
+  --ag-mulberry-soft: #F5E9F0;
+  --ag-gold: #8F6420;           /* 4.9:1 on ivory: small labels */
+  --ag-gold-ink: #6E4C14;
+  --ag-gold-soft: #F6EEDF;
+  --ag-gold-bright: #D9A441;    /* decorative only, never text */
+  --ag-sapphire: #1F3B73;       /* links, info */
+  --ag-sage-ink: #2F6B4A;       /* success */
+  --ag-sage-soft: #E8F1EA;
+  --ag-peach-soft: #FBEFE7;
+  --ag-line: #E3DBD0;
+  --ag-line-soft: #ECE6DD;
+
+  /* Older names kept so existing components keep working */
+  --ag-taupe: #B9AFA6;          /* decorative only */
+  --ag-taupe-ink: var(--ag-slate-plum);
+  --ag-espresso: var(--ag-ink);
+  --ag-blush: var(--ag-mulberry-soft);
+  --ag-sage: var(--ag-sage-soft);
+  --ag-butter: var(--ag-gold-soft);
 
   /* Semantic colours */
   --ag-bg: var(--ag-ivory);
   --ag-surface: var(--ag-white);
-  --ag-surface-muted: var(--ag-blush);
-  --ag-surface-calm: var(--ag-sage);
-  --ag-surface-highlight: var(--ag-butter);
-  --ag-text: var(--ag-espresso);
-  --ag-text-muted: var(--ag-taupe-ink);
-  --ag-border: #DCCFC3;
-  --ag-border-strong: #8C7767;   /* control borders: 4.2:1 on white, 3.8:1 on ivory (WCAG 1.4.11) */
-  --ag-primary: var(--ag-espresso);
-  --ag-on-primary: var(--ag-ivory);
-  --ag-primary-hover: #463C34;
-  --ag-secondary-hover: #EFE6DD;
-  --ag-danger: #9B2C2C;
-  --ag-danger-surface: #F6E1DE;
-  --ag-success: #2F5D3A;
-  --ag-focus: #302923;
-  --ag-focus-halo: #F6D978;
-  --ag-overlay: rgba(48, 41, 35, 0.48);
-  --ag-skeleton: #EAE1D8;
-  --ag-skeleton-shine: #F4EEE7;
-  --ag-swatch-edge: rgba(48, 41, 35, 0.12);
+  --ag-surface-muted: var(--ag-sand);
+  --ag-surface-calm: var(--ag-sage-soft);
+  --ag-surface-highlight: var(--ag-gold-soft);
+  --ag-surface-brand: var(--ag-mulberry-soft);
+  --ag-text: var(--ag-ink);
+  --ag-text-muted: var(--ag-slate-plum);
+  --ag-label: var(--ag-gold);
+  --ag-link: var(--ag-sapphire);
+  --ag-border: var(--ag-line);
+  --ag-border-soft: var(--ag-line-soft);
+  --ag-border-strong: #8A7F88;   /* control borders: 3.9:1 on white (WCAG 1.4.11) */
+  --ag-primary: var(--ag-mulberry);
+  --ag-on-primary: #FFFFFF;
+  --ag-primary-hover: var(--ag-mulberry-dk);
+  --ag-primary-soft: var(--ag-mulberry-soft);
+  --ag-on-primary-muted: #EBD7E2;
+  --ag-secondary-hover: var(--ag-mulberry-soft);
+  --ag-danger: #B3261E;
+  --ag-danger-surface: #FBE9E7;
+  --ag-success: var(--ag-sage-ink);
+  --ag-focus: var(--ag-mulberry);
+  --ag-focus-halo: #EBD3E1;
+  --ag-overlay: rgba(28, 26, 34, 0.48);
+  --ag-skeleton: #EDE6DD;
+  --ag-skeleton-shine: #F6F2EC;
+  --ag-swatch-edge: rgba(28, 26, 34, 0.10);
 
   /* Typography */
-  --ag-font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --ag-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ag-font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --ag-font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ag-display-weight: 500;
+  --ag-display-tracking: -0.02em;
   --ag-text-xs: 0.75rem;    /* 12 */
   --ag-text-sm: 0.875rem;   /* 14 */
   --ag-text-md: 1rem;       /* 16 */
@@ -101,8 +128,8 @@
   --ag-text-2xl: 1.75rem;   /* 28 */
   --ag-text-3xl: 2.25rem;   /* 36 */
   --ag-text-4xl: 3rem;      /* 48 */
-  --ag-text-5xl: 4rem;      /* 64 */
-  --ag-leading-tight: 1.15;
+  --ag-text-5xl: 4.125rem;  /* 66 */
+  --ag-leading-tight: 1.08;
   --ag-leading-body: 1.6;
   --ag-weight-regular: 400;
   --ag-weight-medium: 500;
@@ -121,10 +148,14 @@
 
   /* Shape and elevation */
   --ag-radius-sm: 12px;
-  --ag-radius-md: 20px;
-  --ag-radius-lg: 28px;
+  --ag-radius-md: 18px;
+  --ag-radius-lg: 26px;
   --ag-radius-pill: 999px;
-  --ag-shadow-dialog: 0 24px 64px rgba(48, 41, 35, 0.18);
+  --ag-shadow-sm: 0 1px 2px rgba(28, 26, 34, 0.06);
+  --ag-shadow: 0 1px 2px rgba(28, 26, 34, 0.05), 0 14px 34px rgba(28, 26, 34, 0.08);
+  --ag-shadow-lg: 0 2px 4px rgba(28, 26, 34, 0.05), 0 30px 70px rgba(28, 26, 34, 0.14);
+  --ag-shadow-brand: 0 8px 20px rgba(109, 31, 78, 0.22);
+  --ag-shadow-dialog: 0 24px 64px rgba(28, 26, 34, 0.18);
 
   /* Layout (breakpoints are documentation: CSS variables cannot be used in
      media queries — use 480 / 768 / 1024 / 1280 / 1440 px) */
@@ -136,34 +167,6 @@
   --ag-duration-fast: 150ms;
   --ag-duration-base: 220ms;
   --ag-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* ---------- Warm espresso dark theme ---------- */
-
-body.dark {
-  --ag-bg: #1E1A17;
-  --ag-surface: #2A2420;
-  --ag-surface-muted: #3A302A;
-  --ag-surface-calm: #2C352E;
-  --ag-surface-highlight: #4A3F22;
-  --ag-text: #F6F1EA;
-  --ag-text-muted: #CDBBAD;
-  --ag-border: #4A3F37;
-  --ag-border-strong: #8C7767;
-  --ag-primary: #F6F1EA;
-  --ag-on-primary: #302923;
-  --ag-primary-hover: #E9D8CF;
-  --ag-secondary-hover: #362E29;
-  --ag-danger: #F2A49A;
-  --ag-danger-surface: #4A2A26;
-  --ag-success: #A8CFB0;
-  --ag-focus: #F6D978;
-  --ag-focus-halo: #1E1A17;
-  --ag-overlay: rgba(0, 0, 0, 0.6);
-  --ag-skeleton: #352D28;
-  --ag-skeleton-shine: #41372F;
-  --ag-swatch-edge: rgba(246, 241, 234, 0.22);
-  --ag-shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.5);
 }
 
 /* ---------- Accessibility utilities ---------- */
@@ -200,9 +203,9 @@ body.dark {
 
 .ag-display {
   font-family: var(--ag-font-display);
-  font-weight: var(--ag-weight-medium);
+  font-weight: var(--ag-display-weight);
   line-height: var(--ag-leading-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ag-display-tracking);
 }
 
 /* Reduced motion: scoped to the new design system so existing pages are

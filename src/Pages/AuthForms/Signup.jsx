@@ -4,6 +4,8 @@ import React, {
 
   useEffect,
 
+  useId,
+
   useState
 
 } from "react";
@@ -30,10 +32,7 @@ import {
 import {
   FiCheck,
   FiCircle,
-  FiDroplet,
-  FiEdit2,
-  FiMail,
-  FiSmile
+  FiEdit2
 } from "react-icons/fi";
 
 import {
@@ -64,24 +63,6 @@ import {
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
-const HIGHLIGHTS = [
-  {
-    icon: <FiSmile />,
-    title: "Skin tone & face shape",
-    text: "Get an AI estimate from a single clear photo."
-  },
-  {
-    icon: <FiDroplet />,
-    title: "A palette made for you",
-    text: "See the colours that flatter you, and the ones to skip."
-  },
-  {
-    icon: <FiMail />,
-    title: "Save and share reports",
-    text: "Keep every analysis in your account and share it in a tap."
-  }
-];
-
 // Mirrors the existing password rules in authValidator (6–30 characters,
 // letters and numbers). Display only — Joi remains the source of truth.
 const PASSWORD_RULES = [
@@ -89,6 +70,11 @@ const PASSWORD_RULES = [
   { id: "letter", label: "At least one letter", test: (p) => /[A-Za-z]/.test(p) },
   { id: "number", label: "At least one number", test: (p) => /\d/.test(p) }
 ];
+
+
+// Seconds → "m:ss" for the resend countdown (display only).
+const formatCountdown = (seconds) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 
 // Joi details → { field: firstMessage }
@@ -155,6 +141,12 @@ const Signup = () => {
 
   const [secondsLeft, setSecondsLeft] =
     useState(0);
+
+  // Presentation only: which OTP box shows the caret.
+  const [otpFocused, setOtpFocused] =
+    useState(false);
+
+  const otpId = `ag-otp-${useId()}`;
 
 
   // =========================================
@@ -456,7 +448,7 @@ const Signup = () => {
 
     <p
       role="alert"
-      className="m-0 rounded-sm border border-danger bg-surface-muted px-4 py-3 text-sm font-medium text-danger"
+      className="at-auth-alert"
     >
       {formError}
     </p>
@@ -465,27 +457,24 @@ const Signup = () => {
 
   return (
 
-    <AuthLayout
-      eyebrow="Create your account"
-      title="Discover the colours that bring out your best."
-      intro="Sign up to save your analyses, revisit your palette and share reports."
-      highlights={HIGHLIGHTS}
-    >
+    <AuthLayout>
 
-      <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
+      <p className="at-label">
         Step {step} of 2 · {step === 1 ? "Your details" : "Verify email"}
       </p>
 
       <div
         aria-hidden="true"
-        className="mt-3 grid grid-cols-2 gap-2"
+        className="at-auth-steps"
       >
-        <span className="h-1 rounded-pill bg-accent" />
-        <span className={`h-1 rounded-pill ${step === 2 ? "bg-accent" : "bg-surface-muted"}`} />
+        <i className="is-on" />
+        <i className={step === 2 ? "is-on" : ""} />
       </div>
 
-      <h1 className="mt-5 mb-0 font-editorial text-3xl leading-tight font-medium text-primary">
-        {step === 1 ? "Create account" : "Verify your email"}
+      <h1 className="at-h1 at-auth-title">
+        {step === 1
+          ? <>Create your <em className="at-accent">account</em></>
+          : <>Check your <em className="at-accent">inbox</em></>}
       </h1>
 
 
@@ -495,7 +484,7 @@ const Signup = () => {
           onSubmit={handleSendOtp}
           noValidate
           aria-label="Create account"
-          className="mt-6 flex flex-col gap-5"
+          className="at-auth-fields"
         >
 
           {errorBanner}
@@ -538,7 +527,7 @@ const Signup = () => {
 
             <ul
               aria-label="Password requirements"
-              className="m-0 mt-3 flex list-none flex-col gap-1 p-0 text-sm"
+              className="at-auth-rules"
             >
               {PASSWORD_RULES.map((rule) => {
 
@@ -547,11 +536,11 @@ const Signup = () => {
                 return (
                   <li
                     key={rule.id}
-                    className={`flex items-center gap-2 ${met ? "text-primary" : "text-secondary"}`}
+                    className={met ? "is-met" : undefined}
                   >
                     {met
                       ? <FiCheck aria-hidden="true" />
-                      : <FiCircle aria-hidden="true" className="text-xs" />}
+                      : <FiCircle aria-hidden="true" className="at-auth-rules__dot" />}
                     <span>{rule.label}</span>
                     <span className="ag-visually-hidden">{met ? "(met)" : "(not met)"}</span>
                   </li>
@@ -578,6 +567,7 @@ const Signup = () => {
             type="submit"
             fullWidth
             loading={loading}
+            className="at-auth-submit"
           >
             {loading
               ? "Sending OTP..."
@@ -594,14 +584,14 @@ const Signup = () => {
           onSubmit={handleSignup}
           noValidate
           aria-label="Verify email"
-          className="mt-6 flex flex-col gap-5"
+          className="at-auth-fields"
         >
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="at-auth-sent">
 
-            <p className="m-0 min-w-0 text-sm text-secondary">
+            <p className="at-body at-auth-lead">
               We sent a 6-digit code to{" "}
-              <strong className="text-primary [overflow-wrap:anywhere]">{sentEmail || normalizedEmail}</strong>
+              <strong>{sentEmail || normalizedEmail}</strong>
             </p>
 
             <Button
@@ -617,61 +607,115 @@ const Signup = () => {
 
           {errorBanner}
 
-          <Input
-            label="Verification code"
-            name="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]*"
-            maxLength={6}
-            required
-            value={form.otp}
-            error={fieldErrors.otp}
-            onChange={handleChange}
-            helperText="It can take a minute for the code to arrive. Check your spam folder too."
-          />
+          {/* Same single input, value and validation as before; the six
+              boxes only display form.otp. */}
+          <div className={`ag-field ${fieldErrors.otp ? "ag-field--error" : ""}`.trim()}>
+
+            <label className="ag-field__label" htmlFor={otpId}>
+              Verification code
+              <span className="ag-field__required" aria-hidden="true"> *</span>
+            </label>
+
+            <div className={`at-auth-otp ${fieldErrors.otp ? "at-auth-otp--error" : ""}`.trim()}>
+
+              {Array.from({ length: 6 }, (_, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className={`at-auth-otp__box ${otpFocused && i === Math.min(form.otp.length, 5) ? "is-active" : ""}`.trim()}
+                >
+                  {form.otp[i] || ""}
+                </span>
+              ))}
+
+              <input
+                id={otpId}
+                className="at-auth-otp__input"
+                name="otp"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
+                required
+                value={form.otp}
+                aria-invalid={fieldErrors.otp ? true : undefined}
+                aria-describedby={[fieldErrors.otp ? `${otpId}-error` : "", `${otpId}-helper`].filter(Boolean).join(" ")}
+                onChange={handleChange}
+                onFocus={(e) => {
+                  setOtpFocused(true);
+                  // Typing always continues after the last digit.
+                  const end = e.target.value.length;
+                  e.target.setSelectionRange(end, end);
+                }}
+                onClick={(e) => {
+                  const end = e.target.value.length;
+                  e.target.setSelectionRange(end, end);
+                }}
+                onBlur={() => setOtpFocused(false)}
+              />
+
+            </div>
+
+            {fieldErrors.otp && (
+              <p id={`${otpId}-error`} className="ag-field__error">
+                {fieldErrors.otp}
+              </p>
+            )}
+
+            <p id={`${otpId}-helper`} className="ag-field__helper">
+              It can take a minute for the code to arrive. Check your spam folder too.
+            </p>
+
+          </div>
+
+          <div className="at-auth-resend">
+
+            {secondsLeft > 0 ? (
+
+              <span>Resend code in {formatCountdown(secondsLeft)}</span>
+
+            ) : (
+              <>
+                <span>Didn't get it?</span>
+
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  loading={resending}
+                  disabled={loading}
+                  onClick={handleResend}
+                >
+                  {resending
+                    ? "Sending..."
+                    : "Resend code"}
+                </Button>
+              </>
+            )}
+
+          </div>
 
           <Button
             type="submit"
             fullWidth
             loading={loading}
+            className="at-auth-submit"
           >
             {loading
               ? "Creating Account..."
               : "Verify & Sign Up"}
           </Button>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-2 text-sm text-secondary">
-
-            <span>Didn't get it?</span>
-
-            <Button
-              variant="quiet"
-              size="sm"
-              loading={resending}
-              disabled={secondsLeft > 0 || loading}
-              onClick={handleResend}
-            >
-              {secondsLeft > 0
-                ? `Resend code in ${secondsLeft}s`
-                : resending
-                  ? "Sending..."
-                  : "Resend code"}
-            </Button>
-
-          </div>
-
         </form>
       )}
 
 
-      <p className="mt-6 mb-0 text-center text-sm text-secondary">
+      <p className="at-auth-switch">
 
         Already have an account?{" "}
 
         <Link
           to="/login"
-          className="ag-focusable rounded-sm font-medium text-primary underline underline-offset-4"
+          className="ag-focusable"
         >
           Log in
         </Link>

@@ -1,0 +1,175 @@
+/* ==========================================
+   PROFILE — Atelier Light (U6)
+   Calm form card from the concept's "Profile · Contact" frame.
+   Colours come only from the --ag-* tokens.
+========================================== */
+
+.at-prof {
+  background: var(--ag-bg);
+  color: var(--ag-text);
+  font-family: var(--ag-font-body);
+  /* Bottom space keeps the last controls clear of the chat launcher. */
+  padding: 40px 20px 128px;
+}
+
+.at-prof__inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+
+.at-prof__card { padding: 30px; }
+
+/* ---------- Identity ---------- */
+.at-prof__who {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 18px 0 6px;
+}
+
+.at-prof__avatar {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+  /* White gap, then a Mulberry ring. */
+  box-shadow: 0 0 0 3px var(--ag-surface), 0 0 0 5px var(--ag-primary);
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
+  display: grid;
+  place-items: center;
+  font-family: var(--ag-font-display);
+  font-size: 2rem;
+}
+
+.at-prof__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  display: block;
+}
+
+.at-prof__id { min-width: 0; }
+
+.at-prof .at-prof__name {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--ag-text);
+  overflow-wrap: anywhere;
+}
+
+.at-prof__email { overflow-wrap: anywhere; }
+
+.at-prof__photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 12px;
+}
+
+.at-prof__link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.844rem;
+  font-weight: 600;
+  color: var(--ag-text-muted);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.2s;
+}
+
+.at-prof__link-btn:hover { color: var(--ag-danger); }
+
+.at-prof__link-btn:focus-visible {
+  outline: 2px solid var(--ag-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Fields ---------- */
+.at-prof__fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+  margin-top: 22px;
+}
+
+.at-prof__wide { grid-column: 1 / -1; }
+
+.at-prof .ag-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.at-prof .ag-field__control {
+  border-width: 1.5px;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.906rem;
+  transition:
+    border-color 0.2s var(--ag-ease-out),
+    box-shadow 0.2s var(--ag-ease-out);
+}
+
+.at-prof .ag-field__control:focus {
+  outline: none;
+  border-color: var(--ag-primary);
+  box-shadow: 0 0 0 4px var(--ag-primary-soft);
+}
+
+.at-prof .ag-field__helper,
+.at-prof .ag-field__error { font-size: 0.8125rem; }
+
+/* ---------- Actions ---------- */
+.at-prof__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.at-prof__note { margin-top: 14px; }
+
+.at-prof__signout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 30px;
+}
+
+.at-prof .at-prof__signout-title {
+  font-size: 1.25rem;
+  margin: 0 0 4px;
+  color: var(--ag-text);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .at-prof { padding: 28px 16px 140px; }
+  .at-prof__card { padding: 22px; }
+  .at-prof__fields { grid-template-columns: 1fr; }
+  .at-prof__signout { flex-direction: column; align-items: stretch; padding: 22px; }
+}
+
+@media (max-width: 420px) {
+  .at-prof__who { flex-direction: column; align-items: flex-start; }
+  .at-prof__actions .at-btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-prof .ag-field__control,
+  .at-prof__link-btn { transition: none; }
+}

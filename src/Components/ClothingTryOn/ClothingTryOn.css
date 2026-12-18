@@ -1,0 +1,201 @@
+/* Clothing try-on (Results page), "Atelier Light" drape mirror.
+   Uses the --ag-* tokens so it follows the theme. */
+
+.ag-tryon {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--ag-font-body);
+}
+
+.ag-tryon__photo {
+  position: relative;
+  overflow: hidden;
+  height: 430px;
+  border-radius: 20px;
+  background: var(--ag-surface-muted);
+  perspective: 900px;
+}
+
+/* Portrait crop like the concept: centred, weighted to the face and chest. */
+.ag-tryon__canvas,
+.ag-tryon__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.ag-tryon__canvas.is-hidden {
+  display: none;
+}
+
+.ag-tryon__cloth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 150px;
+  transform-origin: 50% 100%;
+  animation: ag-tryon-drape-in 0.9s var(--ag-ease-out);
+}
+
+.ag-tryon__cloth path:first-child {
+  transition: fill 0.8s var(--ag-ease-out);
+}
+
+@keyframes ag-tryon-drape-in {
+  from { transform: rotateX(70deg); opacity: 0; }
+}
+
+.ag-tryon__tag,
+.ag-tryon__verdict,
+.ag-tryon__status {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--ag-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: var(--ag-shadow-sm);
+}
+
+.ag-tryon__tag {
+  left: 14px;
+  top: 14px;
+  max-width: calc(100% - 120px);
+  padding: 7px 13px 7px 8px;
+  background: var(--ag-surface);
+  color: var(--ag-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ag-tryon__tag i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--ag-swatch-edge);
+  transition: background-color 0.8s var(--ag-ease-out);
+}
+
+.ag-tryon__verdict {
+  right: 14px;
+  top: 14px;
+  padding: 7px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.ag-tryon__verdict.is-good { background: var(--ag-sage-ink); }
+.ag-tryon__verdict.is-avoid { background: var(--ag-danger); }
+
+.ag-tryon__status {
+  right: 14px;
+  bottom: 14px;
+  padding: 6px 12px;
+  max-width: calc(100% - 28px);
+  background: var(--ag-surface);
+  color: var(--ag-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ag-tryon__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ag-tryon__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.ag-tryon__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ag-text-muted);
+  margin-right: 4px;
+}
+
+.ag-tryon__label--avoid { color: var(--ag-danger); }
+
+.ag-tryon__group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ag-tryon__dot {
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 3px solid var(--ag-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ag-border);
+  cursor: pointer;
+  transition: transform 0.3s var(--ag-ease-out), box-shadow 0.3s var(--ag-ease-out);
+}
+
+.ag-tryon__dot:hover,
+.ag-tryon__dot.is-active {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px var(--ag-primary);
+}
+
+.ag-tryon__dot:focus-visible,
+.ag-tryon__toggle:focus-visible {
+  outline: 2px solid var(--ag-focus);
+  outline-offset: 3px;
+}
+
+.ag-tryon__toggle {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ag-border);
+  border-radius: var(--ag-radius-pill);
+  background: var(--ag-surface);
+  color: var(--ag-text);
+  font: inherit;
+  font-size: 0.844rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s;
+}
+
+.ag-tryon__toggle:hover { border-color: var(--ag-primary); color: var(--ag-primary); }
+.ag-tryon__toggle.is-active { background: var(--ag-primary-soft); border-color: var(--ag-primary); color: var(--ag-primary); }
+
+.ag-tryon__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ag-text-muted);
+}
+
+@media (max-width: 640px) {
+  .ag-tryon__photo { height: min(430px, 118vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-tryon__dot,
+  .ag-tryon__toggle,
+  .ag-tryon__tag i,
+  .ag-tryon__cloth path:first-child { transition: none; }
+  .ag-tryon__cloth { animation: none; }
+}

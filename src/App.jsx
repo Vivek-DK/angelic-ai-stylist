@@ -6,9 +6,7 @@ import React, {
 
   useContext,
 
-  useEffect,
-
-  useState
+  useEffect
 
 } from "react";
 
@@ -117,9 +115,6 @@ const Shell = ({
 
   footer = true,
 
-  theme,
-
-  setTheme,
 
   children
 
@@ -135,12 +130,7 @@ const Shell = ({
 
     return (
 
-      <AppLayout
-
-        theme={theme}
-
-        setTheme={setTheme}
-      >
+      <AppLayout>
 
         {children}
 
@@ -151,10 +141,6 @@ const Shell = ({
   return (
 
     <PublicLayout
-
-      theme={theme}
-
-      setTheme={setTheme}
 
       showFooter={footer}
     >
@@ -170,15 +156,11 @@ const Shell = ({
 // ROUTES
 // ==========================================
 
-const AppRoutes = ({ theme, setTheme }) => {
+const AppRoutes = () => {
 
   const shell = (element, options = {}) => (
 
     <Shell
-
-      theme={theme}
-
-      setTheme={setTheme}
 
       {...options}
     >
@@ -198,12 +180,7 @@ const AppRoutes = ({ theme, setTheme }) => {
 
         element={shell(
 
-          <Home
-
-            theme={theme}
-
-            key={theme}
-          />
+          <Home />
         )}
       />
 
@@ -333,15 +310,6 @@ const AppRoutes = ({ theme, setTheme }) => {
 
 const App = () => {
 
-  const [theme, setTheme] =
-    useState(
-
-      localStorage.getItem(
-        "theme"
-      ) || "light"
-    );
-
-
   // ========================================
   // SOCKET NOTIFICATIONS
   // ========================================
@@ -357,28 +325,20 @@ const App = () => {
 
 
   // ========================================
-  // THEME
+  // THEME: light only (dark mode removed at the user's request,
+  // 2026-12-18). Clears a class or preference left by older versions;
+  // other body classes (e.g. ag-has-bottom-nav) are kept.
   // ========================================
 
   useEffect(() => {
 
-    // Swap only the theme class: other body classes (e.g.
-    // ag-has-bottom-nav from MobileBottomNav) must survive a theme change.
-    document.body.classList.remove(
-      "light",
-      "dark"
-    );
+    document.body.classList.remove("dark");
 
-    document.body.classList.add(
-      theme
-    );
+    document.body.classList.add("light");
 
-    localStorage.setItem(
-      "theme",
-      theme
-    );
+    localStorage.removeItem("theme");
 
-  }, [theme]);
+  }, []);
 
 
   return (
@@ -387,7 +347,7 @@ const App = () => {
 
       <UserProvider>
 
-        <div className={`app ${theme}`}>
+        <div className="app light">
 
           {/* ================================
               TOAST
@@ -405,12 +365,7 @@ const App = () => {
               ROUTES (each wrapped in its layout)
           ================================= */}
 
-          <AppRoutes
-
-            theme={theme}
-
-            setTheme={setTheme}
-          />
+          <AppRoutes />
 
 
           {/* ================================

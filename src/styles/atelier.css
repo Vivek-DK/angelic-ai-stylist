@@ -1,0 +1,213 @@
+/* ==========================================
+   ATELIER PRIMITIVES (UI redesign U0)
+   Shared classes from design/angelic-ui-concept.html, prefixed `at-` so
+   they never collide with legacy class names (.btn, .card, .chip …).
+   Colours come only from the --ag-* tokens in tokens.css.
+========================================== */
+
+/* The app has no global reset (Tailwind preflight is off), so Atelier
+   building blocks opt into border-box: width: 100% then includes padding. */
+.at-card,
+.at-card *,
+.at-btn,
+.at-chip,
+.at-pchip {
+  box-sizing: border-box;
+}
+
+/* ---------- Type ---------- */
+.at-display,
+.at-h1,
+.at-h2,
+.at-h3,
+.at-num {
+  font-family: var(--ag-font-display);
+  font-weight: var(--ag-display-weight);
+  letter-spacing: var(--ag-display-tracking);
+  color: var(--ag-text);
+  margin: 0;
+}
+.at-display { font-size: clamp(2.6rem, 5.2vw, 4.125rem); line-height: 1.04; }
+.at-h1 { font-size: clamp(2.1rem, 4vw, 2.875rem); line-height: 1.08; }
+.at-h2 { font-size: clamp(1.7rem, 3vw, 2.125rem); line-height: 1.14; }
+.at-h3 { font-size: 1.44rem; line-height: 1.25; letter-spacing: -0.01em; }
+.at-lead { font-size: 1.125rem; line-height: 1.65; color: var(--ag-text-muted); margin: 0; }
+.at-body { font-size: 0.94rem; line-height: 1.65; color: var(--ag-text-muted); margin: 0; }
+.at-small { font-size: 0.8125rem; line-height: 1.5; color: var(--ag-text-muted); margin: 0; }
+.at-label {
+  font-family: var(--ag-font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ag-label);
+  margin: 0;
+}
+.at-accent { font-style: italic; color: var(--ag-primary); }
+
+/* ---------- Buttons ---------- */
+.at-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: var(--ag-radius-pill);
+  border: 1.5px solid transparent;
+  font-family: var(--ag-font-body);
+  font-size: 0.906rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--ag-ease-out),
+    box-shadow 0.35s var(--ag-ease-out),
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+}
+.at-btn:focus-visible {
+  outline: 2px solid var(--ag-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ag-focus-halo);
+}
+.at-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.at-btn--primary {
+  background: var(--ag-primary);
+  color: var(--ag-on-primary);
+  box-shadow: var(--ag-shadow-brand);
+}
+.at-btn--primary:hover:not(:disabled) {
+  background: var(--ag-primary-hover);
+  transform: translateY(-2px);
+}
+.at-btn--ghost {
+  background: var(--ag-surface);
+  color: var(--ag-text);
+  border-color: var(--ag-border);
+}
+.at-btn--ghost:hover:not(:disabled) { border-color: var(--ag-primary); color: var(--ag-primary); }
+.at-btn--light { background: #FFFFFF; color: var(--ag-mulberry); }
+.at-btn--light:hover:not(:disabled) { transform: translateY(-2px); }
+.at-btn--sm { min-height: 40px; padding: 0 18px; font-size: 0.844rem; }
+.at-btn--block { width: 100%; }
+
+/* ---------- Surfaces ---------- */
+.at-card {
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border-soft);
+  border-radius: var(--ag-radius-lg);
+  box-shadow: var(--ag-shadow);
+}
+.at-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--ag-radius-pill);
+  background: var(--ag-surface-muted);
+  color: var(--ag-text-muted);
+}
+/* "Estimate" chip: honest labelling on season and undertone. */
+.at-chip--est {
+  background: var(--ag-surface);
+  color: var(--ag-gold-ink);
+  border: 1px solid #EBDDC3;
+}
+
+/* ---------- Logo: Mulberry tile with a white diamond and a gold dot ---------- */
+.at-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--ag-font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ag-text);
+  text-decoration: none;
+}
+.at-logo__mark {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--ag-mulberry);
+  display: grid;
+  place-items: center;
+}
+.at-logo__mark::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: #FFFFFF;
+}
+.at-logo__mark::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ag-gold-bright);
+  right: -3px;
+  top: -3px;
+  border: 2px solid var(--ag-surface);
+}
+.at-logo--sm { font-size: 1.15rem; gap: 10px; }
+.at-logo--sm .at-logo__mark { width: 24px; height: 24px; border-radius: 7px; }
+.at-logo--sm .at-logo__mark::before { width: 9px; height: 9px; }
+.at-logo--invert { color: #FFFFFF; }
+.at-logo--invert .at-logo__mark { background: #FFFFFF; }
+.at-logo--invert .at-logo__mark::before { background: var(--ag-mulberry); }
+.at-logo--invert .at-logo__mark::after { border-color: var(--ag-mulberry); }
+
+/* ---------- Paint chip (a named colour card) ---------- */
+.at-pchip {
+  background: #FFFFFF;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(28, 26, 34, 0.14);
+  border: 1px solid rgba(28, 26, 34, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+.at-pchip__c { flex: 72 1 0; }
+.at-pchip__n {
+  flex: 28 1 0;
+  padding: 6px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1C1A22;
+  overflow: hidden;
+}
+.at-pchip__n span { display: block; font-weight: 500; color: #5E5866; font-size: 9.5px; }
+
+/* ---------- Motion ---------- */
+@keyframes at-bob { 50% { translate: 0 -10px; } }
+@keyframes at-spin-y { from { transform: rotateX(-12deg) rotateY(0); } to { transform: rotateX(-12deg) rotateY(-360deg); } }
+@keyframes at-turn { to { transform: rotate(360deg); } }
+@keyframes at-sweep { from { top: 0; } to { top: 100%; } }
+@keyframes at-grow { from { transform: scaleX(0); } }
+@keyframes at-drift { 50% { transform: translateY(-18px) rotateY(18deg) rotateX(8deg); } }
+@keyframes at-pop { from { opacity: 0; transform: translateY(20px) scale(0.94) rotateX(8deg); } }
+@keyframes at-open { from { transform: perspective(1600px) rotateY(-24deg) rotateX(6deg); opacity: 0; } }
+@keyframes at-fade-up { from { opacity: 0; transform: translateY(16px); } }
+
+/* Reduced motion: every Atelier animation and 3D transition stops. */
+@media (prefers-reduced-motion: reduce) {
+  [class*="at-"],
+  [class*="at-"]::before,
+  [class*="at-"]::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

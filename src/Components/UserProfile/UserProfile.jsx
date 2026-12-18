@@ -9,6 +9,8 @@ import React, {
 // style other pages until the CSS cleanup phase.
 import "./UserProfile.css";
 
+import "./AtProfile.css";
+
 import {
   toast
 } from "react-toastify";
@@ -29,7 +31,6 @@ import {
 
 import {
   Button,
-  Card,
   Dialog,
   Input
 } from "../ui";
@@ -43,6 +44,20 @@ const PROFILE_KEY = "userProfile";
 const IMAGE_KEY = "profileImage";
 
 const PROFILE_FIELDS = ["name", "email", "phone", "address", "city", "state", "categories"];
+
+
+// Saved values override the defaults key for key; missing fields fall back
+// to "" so every input stays controlled.
+const mergeSavedProfile = (current, saved) => {
+
+  const next = { ...current, ...saved };
+
+  PROFILE_FIELDS.forEach((key) => {
+    if (next[key] === undefined || next[key] === null) next[key] = "";
+  });
+
+  return next;
+};
 
 
 const isQuotaError = (err) =>
@@ -97,6 +112,9 @@ const UserProfile = () => {
 
   const [profile, setProfile] = useState(defaultProfile);
 
+  // Last saved values, so Cancel can undo unsaved edits.
+  const [savedProfile, setSavedProfile] = useState(defaultProfile);
+
   const [profileImage, setProfileImage] = useState(null);
 
   const [saving, setSaving] = useState(false);
@@ -116,18 +134,9 @@ const UserProfile = () => {
 
     if (savedProfile) {
 
-      // Same as before: saved values override the defaults key for key.
-      // Missing fields fall back to "" so every input stays controlled.
-      setProfile((current) => {
+      setProfile((current) => mergeSavedProfile(current, savedProfile));
 
-        const next = { ...current, ...savedProfile };
-
-        PROFILE_FIELDS.forEach((key) => {
-          if (next[key] === undefined || next[key] === null) next[key] = "";
-        });
-
-        return next;
-      });
+      setSavedProfile((current) => mergeSavedProfile(current, savedProfile));
     }
 
     try {
@@ -186,6 +195,8 @@ const UserProfile = () => {
 
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
 
+      setSavedProfile(profile);
+
       toast.success("Profile updated successfully!");
 
     } catch (err) {
@@ -202,6 +213,16 @@ const UserProfile = () => {
 
       setSaving(false);
     }
+  };
+
+
+  const isDirty = PROFILE_FIELDS.some((key) => profile[key] !== savedProfile[key]);
+
+  const handleCancel = () => {
+
+    setProfile(savedProfile);
+
+    setPhoneError("");
   };
 
 
@@ -290,82 +311,56 @@ const UserProfile = () => {
   const initial = (profile.name || user?.email || "A").charAt(0).toUpperCase();
 
 
+  const displayName = profile.name || user?.name || "Your name";
+
+
   return (
 
-    // pb-32 keeps the last controls clear of the floating chat launcher.
-    <section className="bg-background px-4 pt-10 pb-32 font-body text-primary md:px-8">
+    <section className="at-prof" aria-labelledby="at-prof-title">
 
-      <div className="mx-auto max-w-[960px]">
+      <div className="at-prof__inner">
 
-        <header>
+        <form className="at-card at-prof__card" onSubmit={handleSave} noValidate>
 
-          <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
-            Your account
-          </p>
+          <p className="at-label">Profile</p>
 
-          <h1 className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium md:text-5xl">
-            Profile Information
-          </h1>
+          {/* ---------- Identity + photo ---------- */}
 
-          <p className="mt-2 mb-0 text-sm text-secondary">
-            Your details are saved in this browser.
-          </p>
+          <div className="at-prof__who">
 
-        </header>
-
-
-        <div className="mt-8 grid gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
-
-          {/* ---------- Photo ---------- */}
-
-          <Card padding="lg" className="flex flex-col items-center text-center">
-
-            {profileImage ? (
-
-              <img
-                src={profileImage}
-                alt="Your profile photo"
-                className="size-32 rounded-pill object-cover"
-              />
-
-            ) : (
-
-              <span
-                aria-hidden="true"
-                className="inline-flex size-32 items-center justify-center rounded-pill bg-accent font-editorial text-5xl text-on-accent"
-              >
-                {initial}
-              </span>
-            )}
-
-            <p className="mt-4 mb-0 font-medium break-all">{profile.name || "Your name"}</p>
-
-            <p className="mt-1 mb-0 text-sm text-secondary break-all">{user?.email}</p>
-
-            <div className="mt-6 flex w-full flex-col gap-2">
-
-              <Button
-                variant="secondary"
-                size="sm"
-                fullWidth
-                leadingIcon={<FiCamera />}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                {profileImage ? "Change Photo" : "Add Photo"}
-              </Button>
-
-              {profileImage && (
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  fullWidth
-                  leadingIcon={<FiTrash2 />}
-                  onClick={handleRemovePhoto}
-                >
-                  Remove Photo
-                </Button>
+            <div className="at-prof__avatar">
+              {profileImage ? (
+                <img src={profileImage} alt="Your profile photo" />
+              ) : (
+                <span aria-hidden="true">{initial}</span>
               )}
+            </div>
 
+            <div className="at-prof__id">
+              <h1 id="at-prof-title" className="at-h3 at-prof__name">{displayName}</h1>
+              <p className="at-small at-prof__email">{user?.email}</p>
+
+              <div className="at-prof__photo-actions">
+                <button
+                  type="button"
+                  className="at-btn at-btn--ghost at-btn--sm"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <FiCamera aria-hidden="true" />
+                  {profileImage ? "Change Photo" : "Add Photo"}
+                </button>
+
+                {profileImage && (
+                  <button
+                    type="button"
+                    className="at-prof__link-btn"
+                    onClick={handleRemovePhoto}
+                  >
+                    <FiTrash2 aria-hidden="true" />
+                    Remove Photo
+                  </button>
+                )}
+              </div>
             </div>
 
             <input
@@ -377,120 +372,124 @@ const UserProfile = () => {
               data-testid="profile-photo-input"
             />
 
-          </Card>
+          </div>
 
 
           {/* ---------- Details ---------- */}
 
-          <Card padding="lg">
+          <div className="at-prof__fields">
 
-            <form onSubmit={handleSave} noValidate>
+            <Input
+              label="Full Name"
+              name="name"
+              value={profile.name}
+              onChange={handleChange}
+              autoComplete="name"
+            />
 
-              <div className="grid gap-5 md:grid-cols-2">
+            <Input
+              label="Email"
+              type="email"
+              value={user?.email || ""}
+              disabled
+              helperText="Linked to your account and can't be changed here."
+            />
 
-                <Input
-                  label="Full Name"
-                  name="name"
-                  value={profile.name}
-                  onChange={handleChange}
-                  autoComplete="name"
-                />
+            <Input
+              label="Phone (optional)"
+              type="tel"
+              name="phone"
+              inputMode="numeric"
+              value={profile.phone}
+              onChange={handlePhoneChange}
+              placeholder="1234567890"
+              helperText="10 digits."
+              error={phoneError}
+              autoComplete="tel"
+            />
 
-                <Input
-                  label="Email"
-                  type="email"
-                  value={user?.email || ""}
-                  disabled
-                  helperText="Linked to your account and can't be changed here."
-                />
+            <Input
+              label="Address"
+              name="address"
+              value={profile.address}
+              onChange={handleChange}
+              autoComplete="street-address"
+            />
 
-                <Input
-                  label="Phone"
-                  type="tel"
-                  name="phone"
-                  inputMode="numeric"
-                  value={profile.phone}
-                  onChange={handlePhoneChange}
-                  placeholder="1234567890"
-                  helperText="Optional. 10 digits."
-                  error={phoneError}
-                  autoComplete="tel"
-                />
+            <Input
+              label="City"
+              name="city"
+              value={profile.city}
+              onChange={handleChange}
+              autoComplete="address-level2"
+            />
 
-                <Input
-                  label="Address"
-                  name="address"
-                  value={profile.address}
-                  onChange={handleChange}
-                  autoComplete="street-address"
-                />
+            <Input
+              label="State"
+              name="state"
+              value={profile.state}
+              onChange={handleChange}
+              autoComplete="address-level1"
+            />
 
-                <Input
-                  label="City"
-                  name="city"
-                  value={profile.city}
-                  onChange={handleChange}
-                  autoComplete="address-level2"
-                />
-
-                <Input
-                  label="State"
-                  name="state"
-                  value={profile.state}
-                  onChange={handleChange}
-                  autoComplete="address-level1"
-                />
-
-                <Input
-                  label="Preferred Categories"
-                  name="categories"
-                  value={profile.categories}
-                  onChange={handleChange}
-                  placeholder="Casual, Formal..."
-                  className="md:col-span-2"
-                />
-
-              </div>
-
-              <div className="mt-8 flex justify-end">
-                <Button type="submit" loading={saving}>
-                  {saving ? "Saving..." : "Save Changes"}
-                </Button>
-              </div>
-
-            </form>
-
-          </Card>
-
-        </div>
-
-
-        {/* ---------- Danger zone ---------- */}
-
-        <Card padding="lg" className="mt-6">
-
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-
-            <div>
-              <h2 className="m-0 font-editorial text-2xl leading-tight font-medium">
-                Danger Zone
-              </h2>
-              <p className="mt-1 mb-0 text-sm text-secondary">
-                Logging out will end your current session on this device.
-              </p>
-            </div>
-
-            <Button
-              variant="danger"
-              leadingIcon={<FiLogOut />}
-              onClick={() => setLogoutOpen(true)}
-            >
-              Logout
-            </Button>
+            <Input
+              label="Preferred styles"
+              name="categories"
+              value={profile.categories}
+              onChange={handleChange}
+              placeholder="Casual, Formal..."
+              className="at-prof__wide"
+            />
 
           </div>
 
-        </Card>
+          <div className="at-prof__actions">
+
+            <button
+              type="submit"
+              className="at-btn at-btn--primary at-btn--sm"
+              disabled={saving}
+              aria-busy={saving || undefined}
+            >
+              {saving ? "Saving..." : "Save changes"}
+            </button>
+
+            <button
+              type="button"
+              className="at-btn at-btn--ghost at-btn--sm"
+              onClick={handleCancel}
+              disabled={saving || !isDirty}
+            >
+              Cancel
+            </button>
+
+          </div>
+
+          <p className="at-small at-prof__note">Stored on this device only.</p>
+
+        </form>
+
+
+        {/* ---------- Sign out ---------- */}
+
+        <div className="at-card at-prof__card at-prof__signout">
+
+          <div>
+            <h2 className="at-h3 at-prof__signout-title">Sign out</h2>
+            <p className="at-small">
+              Logging out will end your current session on this device.
+            </p>
+          </div>
+
+          <Button
+            variant="danger"
+            leadingIcon={<FiLogOut />}
+            onClick={() => setLogoutOpen(true)}
+          >
+            Logout
+          </Button>
+
+        </div>
 
       </div>
 

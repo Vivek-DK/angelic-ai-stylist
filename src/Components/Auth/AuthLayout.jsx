@@ -1,75 +1,124 @@
-import { Card } from "../ui";
+import { FiBookOpen, FiClock, FiDroplet } from "react-icons/fi";
+
+import { Logo, PaintChip, SAMPLE_SUIT } from "../Atelier";
+
+import "./AuthLayout.css";
 
 
-// Shared frame for the Login and Signup pages.
-// Desktop: editorial intro on the left, form card on the right.
-// Mobile: single column with the form card first.
-const AuthLayout = ({
-  eyebrow,
-  title,
-  intro,
-  highlights = [],
-  children
-}) => (
-
-  // pb-32 keeps the last controls clear of the floating chat launcher.
-  // min-h fills the viewport below the 65 px navbar (these routes have no
-  // footer), so no unstyled body shows under short pages.
-  <section className="box-border min-h-[calc(100dvh-65px)] bg-background px-4 pt-10 pb-32 font-body text-primary md:px-8 lg:pt-16">
-
-    <div className="mx-auto grid max-w-[1100px] gap-10 lg:grid-cols-[1fr_minmax(0,460px)] lg:items-center lg:gap-16">
-
-      {/* ---------- Form card (first on mobile) ---------- */}
-
-      <Card padding="lg" className="min-w-0 lg:order-2">
-        {children}
-      </Card>
+// Floating paint chips on the art panel: [palette name, left %, top %].
+// Colours come from the sample palette (decorative only).
+const FLOATERS = [
+  ["Sapphire Blue", 56, 10],
+  ["Ruby Red", 78, 24],
+  ["Muted Lavender", 70, 62],
+  ["Emerald Green", 60, 40],
+  ["Terracotta", 84, 76],
+  ["Rich Brown", 84, 48]
+].map(([name, x, y], i) => ({
+  ...SAMPLE_SUIT.find((c) => c.name === name),
+  x,
+  y,
+  delay: -i * 1.4,
+  tilt: (i % 2 ? 1 : -1) * (6 + i)
+}));
 
 
-      {/* ---------- Editorial intro ---------- */}
+// What an account gives you (true for the current app: analysis takes about
+// 30 s, the try-on recolours the user's own clothes, saved results open as a
+// report with PDF download).
+const BENEFITS = [
+  { icon: FiClock, title: "Your palette in about 30 seconds", text: "Skin tone, season and face shape from one photo." },
+  { icon: FiDroplet, title: "Try colours on your own clothes", text: "Pick a shade and see it on you, texture kept." },
+  { icon: FiBookOpen, title: "A private lookbook", text: "Save each result, reopen it as a report or PDF." }
+];
 
-      <div className="min-w-0 lg:order-1">
+// Sample strip for the mini palette card (decorative).
+const STRIP = SAMPLE_SUIT.slice(0, 8);
 
-        <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
-          {eyebrow}
+
+// Shared frame for the Login and Signup pages (Atelier "AUTH" frame).
+// Desktop: soft blush art panel on the left (benefits, sample palette card,
+// drifting paint chips, quote), form on ivory on the right.
+// Below 1024 px the art panel becomes a slim band above the form.
+const AuthLayout = ({ children }) => (
+
+  <section className="at-auth">
+
+    {/* ---------- Art panel ---------- */}
+
+    <div className="at-auth-art">
+
+      <div className="at-auth-art__floaters" aria-hidden="true">
+        {FLOATERS.map((chip) => (
+          <PaintChip
+            key={chip.name}
+            name={chip.name}
+            hex={chip.hex}
+            className="at-auth-art__chip"
+            style={{
+              left: `${chip.x}%`,
+              top: `${chip.y}%`,
+              animationDelay: `${chip.delay}s`,
+              rotate: `${chip.tilt}deg`
+            }}
+          />
+        ))}
+      </div>
+
+      <Logo className="at-auth-art__logo" />
+
+      <div className="at-auth-art__body">
+
+        <p className="at-label">In your account</p>
+
+        <ul className="at-auth-art__benefits">
+          {BENEFITS.map((benefit) => {
+            const Icon = benefit.icon;
+            return (
+              <li key={benefit.title}>
+                <span className="at-auth-art__icon" aria-hidden="true"><Icon /></span>
+                <span>
+                  <strong>{benefit.title}</strong>
+                  {benefit.text}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="at-auth-art__sample" aria-hidden="true">
+          <div className="at-auth-art__sample-row">
+            <span className="at-label">Sample palette</span>
+            <span className="at-auth-art__sample-meta">Medium · Autumn</span>
+          </div>
+          <div className="at-auth-art__strip">
+            {STRIP.map((c) => <i key={c.hex} style={{ background: c.hex }} />)}
+          </div>
+        </div>
+
+      </div>
+
+      <div className="at-auth-art__copy">
+
+        <blockquote className="at-auth-art__quote">
+          “Your best colours were <em>always</em> yours.”
+        </blockquote>
+
+        <p className="at-auth-art__sub">
+          Save every analysis to your private lookbook.
         </p>
 
-        <h2 className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium text-primary md:text-5xl">
-          {title}
-        </h2>
+      </div>
 
-        {intro && (
-          <p className="mt-4 mb-0 max-w-[48ch] text-base leading-relaxed text-secondary">
-            {intro}
-          </p>
-        )}
+    </div>
 
-        {highlights.length > 0 && (
 
-          <ul className="m-0 mt-8 flex list-none flex-col gap-4 p-0">
+    {/* ---------- Form ---------- */}
 
-            {highlights.map((item) => (
+    <div className="at-auth-main">
 
-              <li key={item.title} className="flex items-start gap-3">
-
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-pill bg-surface-muted text-base"
-                >
-                  {item.icon}
-                </span>
-
-                <span>
-                  <span className="block font-medium">{item.title}</span>
-                  <span className="block text-sm text-secondary">{item.text}</span>
-                </span>
-
-              </li>
-            ))}
-
-          </ul>
-        )}
-
+      <div className="at-auth-form">
+        {children}
       </div>
 
     </div>

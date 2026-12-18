@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './VoiceButton.css';
 import { FaMicrophone } from 'react-icons/fa';
+
+const isSpeechSupported = () =>
+  typeof window !== 'undefined' && 'webkitSpeechRecognition' in window;
+
 const VoiceButton = ({ onTranscript }) => {
   const [isListening, setIsListening] = useState(false);
+  // Inline message instead of alert() when speech input is unavailable.
+  const [notice, setNotice] = useState('');
   const recognitionRef = useRef(null);
 
   useEffect(() => {
-    if (!('webkitSpeechRecognition' in window)) {
-      alert('Your browser does not support speech recognition.');
-      return;
-    }
+    if (!isSpeechSupported()) return;
 
     const recognition = new window.webkitSpeechRecognition();
     recognition.continuous = false;
@@ -32,8 +35,17 @@ const VoiceButton = ({ onTranscript }) => {
     recognitionRef.current = recognition;
   }, [onTranscript]);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 5000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const toggleListening = () => {
-    if (!recognitionRef.current) return;
+    if (!recognitionRef.current) {
+      setNotice('Voice input isn’t supported in this browser. Please type your question.');
+      return;
+    }
 
     if (isListening) {
       recognitionRef.current.stop();
@@ -43,10 +55,22 @@ const VoiceButton = ({ onTranscript }) => {
   };
 
   return (
-    <button className={`voice-button ${isListening ? 'listening' : ''}`} onClick={toggleListening} title="Click to speak">
-      <span className="mic-icon"><FaMicrophone /></span>
-      {isListening && <span className="pulse" />}
-    </button>
+    <>
+      <button
+        type="button"
+        className={`at-chat-voice ${isListening ? 'at-chat-voice--on' : ''}`}
+        onClick={toggleListening}
+        title="Click to speak"
+        aria-label={isListening ? 'Stop voice input' : 'Speak your question'}
+        aria-pressed={isListening}
+      >
+        <FaMicrophone aria-hidden="true" />
+        {isListening && <span className="at-chat-voice__pulse" aria-hidden="true" />}
+      </button>
+      {notice && (
+        <p className="at-chat-voice-note" role="status">{notice}</p>
+      )}
+    </>
   );
 };
 

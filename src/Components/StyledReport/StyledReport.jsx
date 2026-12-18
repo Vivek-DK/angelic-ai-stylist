@@ -4,11 +4,6 @@ import React, {
 } from "react";
 
 import {
-  FiDownload,
-  FiShare2
-} from "react-icons/fi";
-
-import {
   toast
 } from "react-toastify";
 
@@ -23,32 +18,45 @@ import {
 
 import downloadReportPdf from "../../utils/downloadReportPdf";
 
-import ColorPalette from "../ColorPalette/ColorPalette";
-
-import {
-  Button,
-  Chip
-} from "../ui";
-
-// Legacy stylesheet stays imported until the later CSS cleanup.
+// Atelier lookbook spread (U4). The same markup is captured for the PDF;
+// downloadReportPdf.js stacks the two pages for A4.
 import "./StyledReport.css";
 
 
-const Detail = ({ label, value, children }) => (
+// Splits the record name so its last word can take the italic accent.
+const splitTitle = (name) => {
 
-  <div className="rounded-md bg-surface-muted p-4">
+  const words = name.trim().split(/\s+/);
 
-    <p className="m-0 text-xs font-semibold tracking-[0.12em] text-secondary uppercase">
-      {label}
-    </p>
+  if (words.length < 2) return ["", name];
 
-    <p className="mt-2 mb-0 font-editorial text-2xl leading-tight font-medium">
-      {value || "Not available"}
-    </p>
+  return [`${words.slice(0, -1).join(" ")} `, words[words.length - 1]];
+};
 
-    {children}
 
-  </div>
+const ColourGrid = ({ colors, label }) => (
+
+  colors.length > 0 ? (
+
+    <ul className="at-rep-grid" aria-label={label}>
+      {colors.map((color, index) => (
+        <li key={`${color.hex}-${index}`} className="at-rep-grid__item">
+          <span
+            className="at-rep-grid__swatch"
+            style={{ background: color.hex }}
+            aria-hidden="true"
+          />
+          <span className="at-rep-grid__name" title={color.hex}>
+            {color.name || color.hex}
+          </span>
+        </li>
+      ))}
+    </ul>
+
+  ) : (
+
+    <p className="at-small at-rep-grid__none">No colours saved.</p>
+  )
 );
 
 
@@ -117,122 +125,126 @@ const StyledReport = ({
   };
 
 
+  const name = report.analysisName || "Personal palette";
+
+  const [titleLead, titleAccent] = splitTitle(name);
+
+  const savedOn = formatDate(report.createdAt);
+
+
   return (
 
-    <div className="mx-auto max-w-[860px] font-body text-primary">
+    <div className="at-rep">
 
       {/* Everything inside this container is included in the PDF. */}
 
       <article
         ref={containerRef}
         aria-labelledby="report-title"
-        className="rounded-lg border border-subtle bg-surface p-6 md:p-10"
+        className="at-rep-spread"
       >
 
-        <header className="border-b border-subtle pb-6 text-center">
+        <section className="at-rep-pg" aria-label="Portrait and details">
 
-          <p className="m-0 font-editorial text-xl font-semibold tracking-[0.12em] uppercase">
-            Angelic
-          </p>
+          <p className="at-label">Angelic · personal colour report</p>
 
-          <h1
-            id="report-title"
-            className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium"
-          >
-            Personalised colour report
+          <h1 id="report-title" className="at-h1 at-rep-pg__title">
+            {titleLead}<em className="at-accent">{titleAccent}</em>
           </h1>
 
-          <p className="mt-2 mb-0 text-sm text-secondary">
-            {report.analysisName} · {formatDate(report.createdAt)}
-          </p>
-
-        </header>
-
-
-        <div className="mt-8 grid gap-6 md:grid-cols-[240px_1fr] md:items-start">
-
-          {report.imageUrl ? (
-
-            <img
-              src={report.imageUrl}
-              alt="Analysed photo"
-              className="mx-auto block h-auto w-full max-w-[240px] rounded-md object-cover"
-            />
-
-          ) : (
-
-            <div className="mx-auto flex aspect-[3/4] w-full max-w-[240px] items-center justify-center rounded-md bg-surface-muted text-sm text-secondary">
-              No photo
-            </div>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-
-            <Detail label="Skin tone" value={report.skinTone} />
-
-            <Detail label="Face shape" value={faceShape}>
-
-              <div className="mt-3">
-                <Chip>AI estimate</Chip>
-              </div>
-
-            </Detail>
-
-            <Detail label="Date" value={formatDate(report.createdAt)} />
-
+          <div className="at-rep-photo">
+            {report.imageUrl ? (
+              <img
+                src={report.imageUrl}
+                alt={`Photo used for “${name}”`}
+                className="at-rep-photo__img"
+              />
+            ) : (
+              <span className="at-rep-photo__none">No photo</span>
+            )}
           </div>
 
-        </div>
+          {report.imageUrl && (
+            <p className="at-rep-photo__note">Full uploaded photo, scaled to fit</p>
+          )}
+
+          <dl className="at-rep-facts">
+
+            <div>
+              <dt>Skin tone</dt>
+              <dd>{report.skinTone || "Not available"}</dd>
+            </div>
+
+            <div>
+              <dt>Face shape</dt>
+              <dd>{faceShape || "Not available"}</dd>
+              {faceShape && (
+                <dd className="at-rep-facts__est">
+                  <span className="at-chip at-chip--est">AI estimate</span>
+                </dd>
+              )}
+            </div>
+
+            <div>
+              <dt>Palette</dt>
+              <dd>{suitable.length} {suitable.length === 1 ? "shade" : "shades"}</dd>
+            </div>
+
+            <div>
+              <dt>Saved</dt>
+              <dd>{savedOn}</dd>
+            </div>
+
+          </dl>
+
+          <footer className="at-rep-foot">
+            <span>Style is confidence made visible</span>
+            <span aria-hidden="true">01</span>
+          </footer>
+
+        </section>
 
 
-        <div className="mt-10 grid gap-10">
+        <section className="at-rep-pg" aria-label="Colours">
 
-          <ColorPalette
-            title="Suitable colours"
-            colors={suitable}
-          />
+          <h2 className="at-label at-rep-pg__label">Wear</h2>
 
-          <ColorPalette
-            title="Colours to avoid"
-            colors={avoid}
-          />
+          <ColourGrid colors={suitable} label="Colours to wear" />
 
-        </div>
+          <h2 className="at-label at-rep-pg__label">Avoid</h2>
 
+          <ColourGrid colors={avoid} label="Colours to avoid" />
 
-        <footer className="mt-10 border-t border-subtle pt-6 text-center">
+          <footer className="at-rep-foot">
+            <span>AI estimates · not professional advice</span>
+            <span aria-hidden="true">02</span>
+          </footer>
 
-          <p className="m-0 font-editorial text-xl italic">
-            “Style is confidence made visible.”
-          </p>
-
-          <p className="mt-3 mb-0 text-xs text-secondary">
-            Results are AI estimates. Face-shape detection is experimental and
-            can be wrong.
-          </p>
-
-        </footer>
+        </section>
 
       </article>
 
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+      <div className="at-rep-actions">
 
-        <Button
-          variant="secondary"
-          leadingIcon={<FiShare2 />}
+        <button
+          type="button"
+          className="at-btn at-btn--ghost"
           onClick={() => shareReport(report._id)}
         >
-          Share Report
-        </Button>
+          <span aria-hidden="true">↗</span> Share link
+        </button>
 
-        <Button
-          leadingIcon={<FiDownload />}
-          loading={downloading}
+        <button
+          type="button"
+          className="at-btn at-btn--primary"
           onClick={handleDownload}
+          disabled={downloading}
+          aria-busy={downloading || undefined}
         >
+          <span aria-hidden="true">↓</span>
           {downloading ? "Preparing PDF…" : "Download PDF"}
-        </Button>
+        </button>
 
       </div>
 

@@ -26,12 +26,6 @@ import {
 } from "react-toastify";
 
 import {
-  FiBookmark,
-  FiDroplet,
-  FiShield
-} from "react-icons/fi";
-
-import {
 
   UserContext
 
@@ -51,25 +45,6 @@ import {
   Button,
   Input
 } from "../../Components/ui";
-
-
-const HIGHLIGHTS = [
-  {
-    icon: <FiBookmark />,
-    title: "Your saved analyses",
-    text: "Revisit every palette and report in one place."
-  },
-  {
-    icon: <FiDroplet />,
-    title: "Colours that suit you",
-    text: "Pick up where you left off with your styling palette."
-  },
-  {
-    icon: <FiShield />,
-    title: "Linked to your account",
-    text: "Analyses you save are stored with your login, not just this browser."
-  }
-];
 
 
 // Joi details → { field: firstMessage }
@@ -187,18 +162,15 @@ const Login = () => {
 
   return (
 
-    <AuthLayout
-      eyebrow="Welcome back"
-      title="Your palette, right where you left it."
-      intro="Log in to see your saved analyses, reports and colour recommendations."
-      highlights={HIGHLIGHTS}
-    >
+    <AuthLayout>
 
-      <h1 className="m-0 font-editorial text-3xl leading-tight font-medium text-primary">
-        Log in
+      <p className="at-label">Log in</p>
+
+      <h1 className="at-h1 at-auth-title">
+        Welcome <em className="at-accent">back</em>
       </h1>
 
-      <p className="mt-2 mb-0 text-sm text-secondary">
+      <p className="at-body">
         Use the email and password for your Angelic account.
       </p>
 
@@ -207,14 +179,14 @@ const Login = () => {
         onSubmit={handleLogin}
         noValidate
         aria-label="Log in"
-        className="mt-6 flex flex-col gap-5"
+        className="at-auth-fields"
       >
 
         {formError && (
 
           <p
             role="alert"
-            className="m-0 rounded-sm border border-danger bg-surface-muted px-4 py-3 text-sm font-medium text-danger"
+            className="at-auth-alert"
           >
             {formError}
           </p>
@@ -254,6 +226,7 @@ const Login = () => {
           type="submit"
           fullWidth
           loading={loading}
+          className="at-auth-submit"
         >
           {loading
             ? "Logging in..."
@@ -263,13 +236,13 @@ const Login = () => {
       </form>
 
 
-      <p className="mt-6 mb-0 text-center text-sm text-secondary">
+      <p className="at-auth-switch">
 
         Don't have an account?{" "}
 
         <Link
           to="/signup"
-          className="ag-focusable rounded-sm font-medium text-primary underline underline-offset-4"
+          className="ag-focusable"
         >
           Sign up
         </Link>

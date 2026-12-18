@@ -1,68 +1,189 @@
-.features-section {
-  background: var(--feature-bg);
-  color: var(--feature-text);
-  padding: 2% 8%;
-  transition: background 0.3s ease, color 0.3s ease;
+/* ==========================================
+   HOW IT WORKS (/features, U2 "Atelier Light")
+   Classes are prefixed `at-how-` (page) and `at-faq` (shared accordion, now in Components/Atelier/FaqAccordion.css;
+   also used by Home) so they stay clear of legacy CSS and are covered by
+   the global reduced-motion rule in atelier.css.
+========================================== */
+
+.at-how {
+  --at-how-pad: 56px;
+  background: var(--ag-bg);
+  color: var(--ag-text);
+  font-family: var(--ag-font-body);
 }
 
-.features-title {
-  text-align: center;
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: var(--heading-color);
-  margin-bottom: 3rem;
+/* ---------- Intro ---------- */
+.at-how-hero {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 56px var(--at-how-pad) 24px;
+  animation: at-fade-up 0.8s var(--ag-ease-out) both;
 }
+.at-how-hero__title { margin: 16px 0 18px; }
+.at-how-hero__lead { max-width: 58ch; }
+.at-how-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-.features-grid {
+/* ---------- Sections ---------- */
+.at-how-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px var(--at-how-pad);
+}
+.at-how-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+.at-how-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px;
+}
+.at-how-card--tone { background: var(--ag-peach-soft); }
+.at-how-card--shape { background: var(--ag-primary-soft); }
+.at-how-card--palette { background: var(--ag-gold-soft); }
+.at-how-card__n {
+  position: absolute;
+  right: 22px;
+  top: 18px;
+  font-family: var(--ag-font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--ag-text-muted);
+  opacity: 0.35;
+}
+.at-how-card__title { margin-bottom: 2px; }
+
+.at-how-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.at-how-tags .at-chip { background: var(--ag-surface); }
+.at-how-est {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--ag-border-soft);
 }
 
-.feature-card {
-  background: var(--card-bg);
-  color: var(--card-text);
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+.at-how-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.at-how-shapes li {
   text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ag-text-muted);
+}
+.at-how-shapes svg {
+  display: block;
+  width: 36px;
+  height: 46px;
+  margin: 0 auto 4px;
+  fill: var(--ag-surface);
+  stroke: var(--ag-primary);
+  stroke-width: 1.8;
 }
 
-.feature-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+.at-how-chips {
+  position: relative;
+  height: 128px;
+  margin: 8px 0 4px;
+}
+.at-how-chips__chip {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 54px;
+  height: 110px;
+  margin-left: -27px;
+  transform-origin: 50% 110%;
+  transform: translateX(calc((var(--i) - 2.5) * 22px)) rotate(calc((var(--i) - 2.5) * 6deg));
+  transition: transform 0.7s var(--ag-ease-out);
+}
+.at-how-chips__chip .at-pchip__c { flex: 1 1 0; }
+.at-how-card--palette:hover .at-how-chips__chip {
+  transform: translateX(calc((var(--i) - 2.5) * 34px)) rotate(calc((var(--i) - 2.5) * 10deg)) translateY(-6px);
 }
 
-.feature-card .icon {
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  color: var(--icon-color);
+/* ---------- Scores band ---------- */
+.at-how-band {
+  margin: 24px 0;
+  background: var(--ag-surface);
+  border-top: 1px solid var(--ag-border-soft);
+  border-bottom: 1px solid var(--ag-border-soft);
 }
-
-.feature-card h3 {
-  font-size: 1.2rem;
-  margin-bottom: 0.8rem;
-  color: var(--heading-color);
+.at-how-band__inner {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 40px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 48px var(--at-how-pad);
 }
-
-.feature-card p {
-  font-size: 0.95rem;
-  color: var(--text-muted);
+.at-how-band__title { margin: 12px 0 10px; }
+.at-how-scores { display: grid; gap: 16px; margin: 0; }
+.at-how-score {
+  padding: 22px 24px;
+  border-radius: var(--ag-radius-md);
+  background: var(--ag-bg);
+  border: 1px solid var(--ag-border-soft);
 }
+.at-how-score dt { margin-bottom: 6px; }
+.at-how-score dd { margin: 0; }
 
-@media (max-width: 768px) {
-  .features-section {
-    padding: 10% 6%;
-  }
-
-  .features-title {
-    font-size: 2rem;
-  }
+/* ---------- Also included ---------- */
+.at-how-also {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
 }
+.at-how-also__item { display: grid; gap: 8px; padding: 24px; align-content: start; }
 
-@media (max-width:1000px) {
-  .features-section{
-    margin-bottom: 3.5rem;
-  }
+/* ---------- FAQ section layout ---------- */
+.at-how-faq {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 40px;
+  align-items: start;
+  padding-bottom: 72px;
+}
+.at-how-faq__title { margin-top: 12px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1079px) {
+  .at-how { --at-how-pad: 36px; }
+  .at-how-grid { grid-template-columns: 1fr 1fr; }
+  .at-how-card--palette { grid-column: 1 / -1; }
+}
+@media (max-width: 959px) {
+  .at-how-band__inner,
+  .at-how-faq { grid-template-columns: 1fr; gap: 24px; }
+  .at-how-also { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .at-how { --at-how-pad: 20px; }
+  .at-how-hero { padding-top: 36px; }
+  .at-how-hero__actions .at-btn { flex: 1 1 100%; }
+  .at-how-section { padding-top: 28px; padding-bottom: 28px; }
+  .at-how-grid { grid-template-columns: 1fr; }
+  .at-how-card { padding: 24px; }
+  .at-how-band__inner { padding-top: 36px; padding-bottom: 36px; }
+  .at-how-faq { padding-bottom: 48px; }
 }

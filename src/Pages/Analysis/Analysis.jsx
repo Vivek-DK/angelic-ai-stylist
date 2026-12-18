@@ -5,29 +5,14 @@ import React, {
   useState
 } from "react";
 
-// Legacy stylesheet stays imported: its global classes (e.g. .spin) are still
-// used by other pages until their own migration phase.
 import "./Analysis.css";
 
 import {
-  FaMagic,
-  FaPalette,
-  FaSmile,
-  FaCameraRetro,
-  FaTshirt,
-  FaGem,
-  FaStar,
-  FaFeather,
-  FaSun,
-  FaCrown,
-  FaLeaf,
-  FaHeart
-} from "react-icons/fa";
-
-import {
+  FiArrowUp,
   FiCheck,
-  FiImage,
-  FiUploadCloud
+  FiSlash,
+  FiSun,
+  FiUser
 } from "react-icons/fi";
 
 import {
@@ -47,39 +32,25 @@ import {
 } from "../../services/analysisService";
 
 import {
-  Button,
-  Card,
   ErrorState
 } from "../../Components/ui";
 
 
-const quotes = [
-  { icon: <FaMagic />, text: "Style is a way to say who you are without speaking." },
-  { icon: <FaPalette />, text: "Fashion is art and you are the canvas." },
-  { icon: <FaSmile />, text: "Beauty begins the moment you decide to be yourself." },
-  { icon: <FaCameraRetro />, text: "One photo, endless styling possibilities." },
-  { icon: <FaTshirt />, text: "Let's find your perfect shades!" },
-  { icon: <FaGem />, text: "Elegance is not about being noticed, it's about being remembered." },
-  { icon: <FaStar />, text: "Your vibe attracts your style." },
-  { icon: <FaFeather />, text: "Wear confidence like it's your favorite outfit." },
-  { icon: <FaSun />, text: "Colors are the smiles of nature." },
-  { icon: <FaCrown />, text: "Own your look, rule your world." },
-  { icon: <FaLeaf />, text: "Simplicity is the keynote of true elegance." },
-  { icon: <FaHeart />, text: "Love the skin you're in and the style you wear." }
+const PHOTO_TIPS = [
+  { icon: <FiSun />, title: "Soft daylight", text: "Even, natural light without coloured lights or strong shadows." },
+  { icon: <FiUser />, title: "Face the camera", text: "Straight on, with your forehead and jawline visible." },
+  { icon: <FiSlash />, title: "No filters", text: "Filters change your skin colour." },
+  { icon: "1", title: "Just you", text: "One person in the photo." }
 ];
 
-const PHOTO_TIPS = [
-  "Face the camera straight on.",
-  "Keep your forehead and jawline visible.",
-  "Use even, natural light without strong shadows.",
-  "One person in the photo, no filters."
-];
+// Decorative dots orbiting the upload button (brand + sample palette colours).
+const ORBIT_DOTS = ["#6D1F4E", "#0F52BA", "#50C878", "#E0115F", "#E2725B", "#8F6420"];
 
 // Stages follow the real processing steps; nothing advances on a timer.
 const STAGES = [
   { id: "optimizing", label: "Optimising image" },
-  { id: "analyzing", label: "Analysing image" },
-  { id: "preparing", label: "Preparing results" }
+  { id: "analyzing", label: "Reading skin tone and face shape" },
+  { id: "preparing", label: "Preparing your palette" }
 ];
 
 
@@ -91,10 +62,6 @@ const Analysis = () => {
 
   // Guards against duplicate submissions (button, Enter key, retry).
   const inFlightRef = useRef(false);
-
-  const [quote] = useState(
-    quotes[Math.floor(Math.random() * quotes.length)]
-  );
 
   const [imageFile, setImageFile] = useState(null);
 
@@ -340,82 +307,73 @@ const Analysis = () => {
 
   const activeIndex = stageIndex(stage.current ?? stage.failed);
 
-  const showStages = loading || Boolean(stage.failed);
+  const stagesLabel = loading
+    ? "Analysing your photo"
+    : stage.failed
+      ? "Analysis stopped"
+      : "After you press Analyse";
 
 
   return (
 
-    <section className="bg-background px-4 pt-10 pb-16 font-body text-primary md:px-8">
+    <section className="at-an">
 
-      <div className="mx-auto grid max-w-[1100px] gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+      <div className="at-an__grid">
 
         {/* ---------- Intro, tips ---------- */}
 
-        <div>
+        <div className="at-an__intro">
 
-          <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
-            New analysis
-          </p>
+          <p className="at-label">New analysis</p>
 
-          <h1 className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium md:text-5xl">
-            Welcome, Style Explorer!
+          <h1 className="at-h1 at-an__title">
+            Let's find<br /> your <em className="at-accent">colours</em>
           </h1>
 
-          <p className="mt-4 mb-0 flex items-start gap-2 text-base text-secondary italic">
-            <span aria-hidden="true" className="mt-1 shrink-0 text-sm">{quote.icon}</span>
-            <span>{quote.text}</span>
-          </p>
-
-          <p className="mt-6 mb-0 text-base leading-relaxed">
-            Upload a clear image to discover your skin tone, face shape, and
-            styling palette.
+          <p className="at-lead">
+            One clear, front-facing photo is all it takes. We read your skin
+            tone and face shape, then build your palette.
           </p>
 
           {showWakeupNotice && (
 
-            <Card tone="highlight" padding="sm" className="mt-6" role="status">
+            <div className="at-an__notice" role="status">
 
-              <p className="m-0 font-semibold">Warming Up…</p>
+              <p className="at-an__notice-title">Warming Up…</p>
 
-              <p className="mt-1 mb-0 text-sm">
+              <p className="at-small">
                 This project runs on free Render hosting. First request may take up to 1 minute.
               </p>
 
-              <Button
-                size="sm"
-                variant="secondary"
-                className="mt-3"
+              <button
+                type="button"
+                className="at-btn at-btn--ghost at-btn--sm"
                 onClick={() => setShowWakeupNotice(false)}
               >
                 Got it
-              </Button>
+              </button>
 
-            </Card>
+            </div>
           )}
 
-          <Card tone="calm" padding="md" className="mt-6">
-
-            <h2 className="m-0 font-editorial text-2xl leading-tight font-medium">
-              Photo tips
-            </h2>
-
-            <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0 text-sm">
-              {PHOTO_TIPS.map((tip) => (
-                <li key={tip} className="flex items-start gap-2">
-                  <FiCheck aria-hidden="true" className="mt-0.5 shrink-0" />
-                  <span>{tip}</span>
-                </li>
-              ))}
-            </ul>
-
-          </Card>
+          <ul className="at-an__tips" aria-label="Photo tips">
+            {PHOTO_TIPS.map((tip) => (
+              <li key={tip.title} className="at-an__tip">
+                <span className="at-an__tip-ic" aria-hidden="true">{tip.icon}</span>
+                <div>
+                  <b>{tip.title}</b>
+                  {tip.text}
+                </div>
+              </li>
+            ))}
+          </ul>
 
         </div>
 
 
         {/* ---------- Upload and analyse ---------- */}
 
-        <Card padding="lg">
+        <div className="at-card at-an__upload">
 
           <button
             type="button"
@@ -426,34 +384,33 @@ const Analysis = () => {
             onDrop={handleDrop}
             disabled={loading}
             aria-describedby="upload-help"
-            className={`ag-focusable flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-md border-2 border-dashed p-6 text-center font-body text-primary transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed ${
-              dragging ? "border-strong bg-surface-muted" : "border-subtle bg-background hover:bg-hover"
-            } ${previewURL ? "min-h-[320px]" : "min-h-[280px]"}`}
+            className={`at-an__drop ${dragging ? "is-dragging" : ""} ${previewURL ? "has-photo" : ""}`.replace(/\s+/g, " ").trim()}
           >
-            {previewURL ? (
-              <>
-                <img
-                  src={previewURL}
-                  alt="Selected photo preview"
-                  className="max-h-[360px] w-auto max-w-full rounded-sm object-contain"
-                />
-                <span className="inline-flex items-center gap-2 text-sm font-medium">
-                  <FiImage aria-hidden="true" /> Change photo
-                </span>
-              </>
-            ) : (
-              <>
-                <FiUploadCloud aria-hidden="true" className="text-4xl" />
-                <span className="text-base font-medium">
-                  Click or drag image to upload
-                </span>
-              </>
-            )}
-          </button>
+            <span className="at-an__orbit" aria-hidden="true">
+              {ORBIT_DOTS.map((c, i) => {
+                const a = (i * Math.PI) / 3;
+                return (
+                  <i
+                    key={c}
+                    style={{
+                      backgroundColor: c,
+                      transform: `translate(${Math.cos(a) * 36}px, ${Math.sin(a) * 36}px)`
+                    }}
+                  />
+                );
+              })}
+              <b><FiArrowUp /></b>
+            </span>
 
-          <p id="upload-help" className="mt-2 mb-0 text-center text-xs text-secondary">
-            JPG or PNG work best. Your photo is optimised in the browser before upload.
-          </p>
+            <span className="at-h3 at-an__drop-title">
+              {previewURL ? "Change photo" : "Drop your photo here"}
+            </span>
+
+            <span id="upload-help" className="at-small at-an__drop-help">
+              or <u>browse</u> · JPG or PNG work best. Your photo is optimised in
+              the browser before upload.
+            </span>
+          </button>
 
           <input
             type="file"
@@ -464,76 +421,81 @@ const Analysis = () => {
             data-testid="analysis-file-input"
           />
 
-          {showStages && (
+          {previewURL && (
 
-            <ol
-              aria-label="Analysis progress"
-              aria-live="polite"
-              className="m-0 mt-6 flex list-none flex-col gap-2 p-0"
-            >
-              {STAGES.map((s, i) => {
+            <div className="at-an__scan-wrap">
 
-                const failed = stage.failed === s.id;
+              <div className={`at-an__scan ${loading ? "is-scanning" : ""}`.trim()}>
+                <img src={previewURL} alt="Selected photo preview" />
+              </div>
 
-                const done = !failed && activeIndex > i;
+              <div className="at-an__side">
 
-                const current = !failed && stage.current === s.id;
+                <p className="at-label at-an__stages-label">{stagesLabel}</p>
 
-                return (
-                  <li key={s.id} className="flex items-center gap-3 text-sm">
+                <ol
+                  aria-label="Analysis progress"
+                  aria-live="polite"
+                  className="at-an__stages"
+                >
+                  {STAGES.map((s, i) => {
 
-                    <span
-                      aria-hidden="true"
-                      className={`inline-flex size-6 shrink-0 items-center justify-center rounded-pill border text-xs ${
-                        failed
-                          ? "border-danger text-danger"
-                          : done
-                            ? "border-accent bg-accent text-on-accent"
-                            : current
-                              ? "border-strong text-primary"
-                              : "border-subtle text-secondary"
-                      }`}
-                    >
-                      {failed ? "!" : done ? <FiCheck /> : i + 1}
-                    </span>
+                    const failed = stage.failed === s.id;
 
-                    <span className={current || failed ? "font-semibold" : done ? "" : "text-secondary"}>
-                      {s.label}
-                      {current && "…"}
-                    </span>
+                    const done = !failed && activeIndex > i;
 
-                    <span className="ag-visually-hidden">
-                      {failed ? "failed" : done ? "done" : current ? "in progress" : "pending"}
-                    </span>
+                    const current = !failed && stage.current === s.id;
 
-                  </li>
-                );
-              })}
-            </ol>
+                    const state = failed ? "failed" : done ? "done" : current ? "now" : "wait";
+
+                    return (
+                      <li key={s.id} className={`at-an__stg is-${state}`}>
+
+                        <i aria-hidden="true">
+                          {failed ? "!" : done ? <FiCheck /> : null}
+                        </i>
+
+                        <span>
+                          {s.label}
+                          {current && "…"}
+                        </span>
+
+                        <span className="ag-visually-hidden">
+                          {failed ? "failed" : done ? "done" : current ? "in progress" : "pending"}
+                        </span>
+
+                      </li>
+                    );
+                  })}
+                </ol>
+
+                <button
+                  type="button"
+                  className="at-btn at-btn--primary at-an__go"
+                  disabled={!imageFile || loading}
+                  aria-busy={loading || undefined}
+                  onClick={handleAnalyze}
+                >
+                  {loading && <span className="at-an__spinner" aria-hidden="true" />}
+                  {loading ? "Analysing…" : "Analyse"}
+                </button>
+
+              </div>
+
+            </div>
           )}
 
           {error && !loading && (
 
             <ErrorState
-              className="mt-6"
+              className="at-an__error"
               title="Analysis failed"
               message={error}
               onRetry={imageFile ? handleAnalyze : undefined}
             />
           )}
 
-          <Button
-            size="lg"
-            fullWidth
-            className="mt-6"
-            loading={loading}
-            disabled={!imageFile}
-            onClick={handleAnalyze}
-          >
-            {loading ? "Analyzing…" : "Analyze"}
-          </Button>
-
-        </Card>
+        </div>
 
       </div>
 

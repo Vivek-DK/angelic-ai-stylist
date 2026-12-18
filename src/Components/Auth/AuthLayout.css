@@ -1,0 +1,465 @@
+/* ==========================================
+   AUTH (Login / Signup) — Atelier "AUTH" frame
+   Left: soft blush art panel (benefits, sample palette card, drifting paint
+   chips, quote). Right: the form on ivory. Colours come from --ag-* tokens.
+========================================== */
+
+.at-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Fills the viewport below the 73 px public navbar (no footer here). */
+  min-height: calc(100dvh - 73px);
+  background: var(--ag-bg);
+  color: var(--ag-text);
+  font-family: var(--ag-font-body);
+}
+
+/* ---------- Art panel ---------- */
+
+.at-auth-art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 44px;
+  background: var(--ag-mulberry-soft);
+  color: var(--ag-text);
+  border-right: 1px solid var(--ag-border-soft);
+}
+
+.at-auth-art__floaters {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+  pointer-events: none;
+}
+
+.at-auth-art__chip {
+  position: absolute;
+  width: 88px;
+  height: 118px;
+  animation: at-drift 9s ease-in-out infinite;
+}
+
+.at-auth-art__logo {
+  position: relative;
+  align-self: flex-start;
+  border-radius: 8px;
+}
+
+/* ---------- Benefits + sample card (left column, clear of the chips) ---------- */
+
+.at-auth-art__body {
+  position: relative;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.at-auth-art__benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.at-auth-art__benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ag-text-muted);
+}
+
+.at-auth-art__benefits strong {
+  display: block;
+  margin-bottom: 1px;
+  font-weight: 600;
+  color: var(--ag-text);
+}
+
+.at-auth-art__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--ag-surface);
+  color: var(--ag-primary);
+  font-size: 1.05rem;
+  box-shadow: var(--ag-shadow-sm);
+}
+
+.at-auth-art__sample {
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid var(--ag-border-soft);
+  border-radius: var(--ag-radius-md);
+  background: var(--ag-surface);
+  box-shadow: var(--ag-shadow);
+}
+
+.at-auth-art__sample-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.at-auth-art__sample-meta {
+  font-family: var(--ag-font-display);
+  font-size: 1rem;
+  color: var(--ag-text);
+}
+
+.at-auth-art__strip {
+  display: flex;
+  height: 14px;
+  margin-top: 12px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.at-auth-art__strip i { flex: 1; }
+
+.at-auth-art__copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.at-auth-art__quote {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--ag-font-display);
+  font-weight: var(--ag-display-weight);
+  letter-spacing: var(--ag-display-tracking);
+  font-size: clamp(1.9rem, 2.6vw, 2.25rem);
+  line-height: 1.18;
+}
+
+.at-auth-art__quote em {
+  font-style: italic;
+  color: var(--ag-primary);
+}
+
+.at-auth-art__sub {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ag-text-muted);
+}
+
+/* ---------- Form side ---------- */
+
+.at-auth-main {
+  display: grid;
+  place-items: center;
+  /* Bottom padding keeps the last controls clear of the chat launcher. */
+  padding: 48px 40px 112px;
+  background: var(--ag-bg);
+}
+
+.at-auth-form {
+  width: 100%;
+  max-width: 390px;
+  min-width: 0;
+}
+
+.at-auth-form .at-auth-title {
+  font-size: clamp(2.1rem, 3.2vw, 2.5rem);
+  margin: 14px 0 8px;
+}
+
+.at-auth-lead {
+  overflow-wrap: anywhere;
+}
+
+.at-auth-lead strong {
+  color: var(--ag-text);
+  font-weight: 600;
+}
+
+/* Step label + 2-segment step bar (signup) */
+.at-auth-steps {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.at-auth-steps i {
+  flex: 1;
+  height: 4px;
+  border-radius: 9px;
+  background: var(--ag-sand);
+}
+
+.at-auth-steps i.is-on { background: var(--ag-primary); }
+
+.at-auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+/* Error banner (wrong password, failed request…) */
+.at-auth-alert {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1.5px solid var(--ag-danger);
+  border-radius: 14px;
+  background: var(--ag-danger-surface);
+  color: var(--ag-danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* ---------- Fields (UI-kit Input, restyled here only) ---------- */
+
+.at-auth .at-auth-form .ag-field { gap: 8px; }
+
+.at-auth .at-auth-form .ag-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.at-auth .at-auth-form .ag-field__control {
+  min-height: 50px;
+  padding: 13px 16px;
+  border: 1.5px solid var(--ag-border-strong);
+  border-radius: 14px;
+  background: var(--ag-surface);
+  font-size: 0.95rem;
+  transition:
+    border-color var(--ag-duration-fast) var(--ag-ease-out),
+    box-shadow var(--ag-duration-fast) var(--ag-ease-out);
+}
+
+.at-auth .at-auth-form .ag-field__control:focus,
+.at-auth .at-auth-form .ag-field__control:focus-visible {
+  outline: none;
+  border-color: var(--ag-primary);
+  box-shadow: 0 0 0 1px var(--ag-primary), 0 0 0 5px var(--ag-primary-soft);
+}
+
+.at-auth .at-auth-form .ag-field--error .ag-field__control { border-color: var(--ag-danger); }
+
+.at-auth .at-auth-form .ag-field--error .ag-field__control:focus,
+.at-auth .at-auth-form .ag-field--error .ag-field__control:focus-visible {
+  border-color: var(--ag-danger);
+  box-shadow: 0 0 0 1px var(--ag-danger), 0 0 0 5px var(--ag-danger-surface);
+}
+
+.at-auth .at-auth-form .ag-field__error {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.at-auth .at-auth-form .ag-field__helper { font-size: 0.8125rem; }
+
+/* Password requirements (signup) */
+.at-auth-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--ag-text-muted);
+}
+
+.at-auth-rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.at-auth-rules li.is-met { color: var(--ag-success); }
+
+.at-auth-rules__dot { font-size: 0.7rem; }
+
+/* ---------- OTP: six boxes over one real input ---------- */
+
+.at-auth-otp {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 350px;
+}
+
+.at-auth-otp__box {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border: 1.5px solid var(--ag-border-strong);
+  border-radius: 12px;
+  background: var(--ag-surface);
+  font-family: var(--ag-font-display);
+  font-size: 1.625rem;
+  color: var(--ag-text);
+  transition:
+    border-color var(--ag-duration-fast) var(--ag-ease-out),
+    box-shadow var(--ag-duration-fast) var(--ag-ease-out);
+}
+
+.at-auth-otp__box.is-active {
+  border-color: var(--ag-primary);
+  box-shadow: 0 0 0 1px var(--ag-primary), 0 0 0 4px var(--ag-primary-soft);
+  color: var(--ag-primary);
+}
+
+/* Blinking caret in the active empty box. */
+.at-auth-otp__box.is-active:empty::after {
+  content: "";
+  width: 2px;
+  height: 26px;
+  background: var(--ag-primary);
+  animation: at-auth-blink 1s steps(1) infinite;
+}
+
+@keyframes at-auth-blink { 50% { opacity: 0; } }
+
+.at-auth-otp--error .at-auth-otp__box { border-color: var(--ag-danger); }
+
+.at-auth-otp--error .at-auth-otp__box.is-active {
+  border-color: var(--ag-danger);
+  box-shadow: 0 0 0 1px var(--ag-danger), 0 0 0 4px var(--ag-danger-surface);
+}
+
+/* The real input covers the boxes: typing, paste, autofill and the
+   screen-reader name all stay on one field. Its own text is hidden. */
+.at-auth .at-auth-form .at-auth-otp__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  letter-spacing: 0;
+  outline: none;
+  box-shadow: none;
+  -webkit-text-fill-color: transparent;
+}
+
+.at-auth .at-auth-form .at-auth-otp__input:focus,
+.at-auth .at-auth-form .at-auth-otp__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.at-auth-otp__input::selection { background: transparent; }
+
+.at-auth-resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: -6px;
+  font-size: 0.8125rem;
+  color: var(--ag-text-muted);
+}
+
+.at-auth-sent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 4px;
+}
+
+/* Primary submit: brand shadow as in the concept. */
+.at-auth .at-auth-form .at-auth-submit {
+  min-height: 50px;
+  margin-top: 6px;
+  font-size: 0.906rem;
+  font-weight: 600;
+  box-shadow: var(--ag-shadow-brand);
+}
+
+/* Link between login and signup */
+.at-auth-switch {
+  margin: 28px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--ag-border);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--ag-text-muted);
+}
+
+.at-auth-switch a {
+  border-radius: 4px;
+  color: var(--ag-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Tablet and phone: the art panel becomes a slim blush band. */
+@media (max-width: 1023px) {
+  .at-auth {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .at-auth-art {
+    flex-direction: row;
+    align-items: center;
+    padding: 22px 32px;
+  }
+
+  .at-auth-art__floaters,
+  .at-auth-art__logo,
+  .at-auth-art__body,
+  .at-auth-art__sub { display: none; }
+
+  .at-auth-art { border-right: 0; border-bottom: 1px solid var(--ag-border-soft); }
+
+  .at-auth-art__quote {
+    max-width: none;
+    font-size: 1.375rem;
+  }
+
+  .at-auth-main {
+    place-items: start center;
+    padding: 40px 32px 112px;
+  }
+}
+
+@media (max-width: 480px) {
+  .at-auth-art { padding: 16px 20px; }
+
+  .at-auth-art__quote { font-size: 1.125rem; }
+
+  .at-auth-main { padding: 28px 20px 112px; }
+
+  .at-auth-otp { gap: 6px; }
+
+  .at-auth-otp__box { height: 52px; font-size: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-auth .at-auth-form .ag-field__control,
+  .at-auth-otp__box { transition: none; }
+  .at-auth-otp__box.is-active:empty::after { animation: none; }
+}

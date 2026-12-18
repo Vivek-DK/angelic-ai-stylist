@@ -90,9 +90,8 @@ const DesignSystem = () => {
         <p className="ag-ds__eyebrow">Development preview · not shipped to production</p>
         <h1 className="ag-ds__title ag-display">Angelic design system</h1>
         <p className="ag-ds__intro">
-          P0 foundations: tokens, typography and shared components. Use the theme
-          toggle in the navigation bar to check the warm espresso dark theme. All
-          content on this page is sample content.
+          Foundations: tokens, typography and shared components (light theme
+          only). All content on this page is sample content.
         </p>
         <p className="ag-ds__status" role="status">
           Reduced motion: <strong>{reduceMotion ? "on (animations minimised)" : "off"}</strong>

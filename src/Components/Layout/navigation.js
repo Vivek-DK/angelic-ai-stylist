@@ -13,21 +13,23 @@ import {
 
 export const PUBLIC_NAV_ITEMS = [
   { label: "Home", to: "/" },
-  { label: "How It Works", to: "/features" },
-  { label: "Analyze", to: "/analysis" },
+  { label: "How it works", to: "/features" },
+  { label: "Analyse", to: "/analysis" },
   { label: "Contact", to: "/contact" }
 ];
 
 export const SIDEBAR_NAV_ITEMS = [
-  { label: "Overview", to: "/dashboard", icon: FiGrid },
-  { label: "My Analysis", to: "/results", icon: FiDroplet },
-  { label: "New Analysis", to: "/analysis", icon: FiCamera }
+  { label: "Lookbook", to: "/dashboard", icon: FiGrid },
+  { label: "Latest result", to: "/results", icon: FiDroplet },
+  { label: "New analysis", to: "/analysis", icon: FiCamera },
+  { label: "Stylist", action: "open-chat", icon: FiMessageCircle },
+  { label: "Profile", to: "/user-profile", icon: FiUser }
 ];
 
 // Stylist has no route yet: it opens the existing chatbot (see openChat).
 export const MOBILE_NAV_ITEMS = [
-  { label: "Overview", to: "/dashboard", icon: FiGrid },
-  { label: "Analyze", to: "/analysis", icon: FiCamera },
+  { label: "Lookbook", to: "/dashboard", icon: FiGrid },
+  { label: "Analyse", to: "/analysis", icon: FiCamera },
   { label: "Results", to: "/results", icon: FiDroplet },
   { label: "Stylist", action: "open-chat", icon: FiMessageCircle },
   { label: "Profile", to: "/user-profile", icon: FiUser }

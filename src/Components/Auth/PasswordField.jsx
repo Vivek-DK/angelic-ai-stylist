@@ -12,6 +12,8 @@ import {
 
 import { Input } from "../ui";
 
+import "./PasswordField.css";
+
 
 // P0 Input with a show/hide toggle. All other props (label, error,
 // helperText, name, value, onChange, autoComplete…) go to Input unchanged.
@@ -61,7 +63,7 @@ const PasswordField = ({
 
   return (
 
-    <div ref={wrapperRef} className="relative">
+    <div ref={wrapperRef} className="at-auth-pw">
 
       <Input
         id={inputId}
@@ -80,7 +82,7 @@ const PasswordField = ({
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
         aria-controls={inputId}
-        className="ag-focusable absolute right-0 inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-lg text-secondary hover:text-primary"
+        className="ag-focusable at-auth-pw__toggle"
         style={{
           top: controlTop ?? 0,
           visibility: controlTop === null ? "hidden" : "visible"

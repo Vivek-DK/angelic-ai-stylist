@@ -13,6 +13,10 @@
 // document it draws from is adjusted — the live page is never changed:
 // - text inside inline-flex elements is not drawn → use inline-block;
 // - inset box-shadows are drawn far too thick → use an equivalent border.
+//
+// Layout of the PDF itself (one A4 page per report page, no entrance
+// animation) comes from the `.html2pdf__container` rules in
+// Components/StyledReport/StyledReport.css.
 
 const isInlineOrSameOrigin = (src) =>
   src.startsWith("data:") ||
@@ -78,8 +82,12 @@ const adjustRoot = (clonedDocument, root, inlineImages) => {
     const placeholder = clonedDocument.createElement("div");
     placeholder.className = image.className;
     placeholder.textContent = "Photo not included";
+    // Fills the report's photo frame (U4 spread), like the scaled photo.
     Object.assign(placeholder.style, {
-      aspectRatio: "3 / 4",
+      width: "100%",
+      height: "100%",
+      maxWidth: "none",
+      maxHeight: "none",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",

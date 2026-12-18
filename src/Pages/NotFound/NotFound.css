@@ -1,0 +1,21 @@
+/* 404 (U1 "Atelier"): a tumbling paint chip above the message. */
+.at-nf {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 72px 20px 88px;
+  text-align: center;
+  background: var(--ag-surface);
+  font-family: var(--ag-font-body);
+}
+.at-nf__chip {
+  width: 120px;
+  height: 160px;
+  margin: 0 auto 34px;
+  animation: at-nf-fall 3.6s var(--ag-ease-out) infinite;
+}
+@keyframes at-nf-fall {
+  0%, 100% { transform: perspective(700px) rotateX(0) rotateZ(-4deg); }
+  50% { transform: perspective(700px) rotateX(55deg) rotateZ(8deg) translateY(16px); }
+}
+.at-nf__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }

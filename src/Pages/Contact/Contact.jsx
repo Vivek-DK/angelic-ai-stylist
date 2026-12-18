@@ -7,12 +7,13 @@ import React, {
 // page until the CSS cleanup phase.
 import "./Contact.css";
 
+import "./AtContact.css";
+
 import {
   Link
 } from "react-router-dom";
 
 import {
-  FiMail,
   FiSend
 } from "react-icons/fi";
 
@@ -25,8 +26,6 @@ import {
 } from "../../context/UserContext";
 
 import {
-  Button,
-  Card,
   Input
 } from "../../Components/ui";
 
@@ -37,6 +36,10 @@ import {
 const Node_Url =
   import.meta.env.VITE_NODE_API_URL ||
   "http://localhost:5000";
+
+// Display only: the limit the backend enforces after trimming
+// (MESSAGE_MAX in backend/node/validators/contactValidator.js).
+const MESSAGE_MAX = 2000;
 
 const fallbackMessage = (status) => {
 
@@ -131,126 +134,106 @@ const Contact = () => {
   };
 
 
+  const messageLength = message.trim().length;
+
+  const overLimit = messageLength > MESSAGE_MAX;
+
+
   return (
 
-    // pb-32 keeps the last controls clear of the floating chat launcher.
-    <section className="bg-background px-4 pt-10 pb-32 font-body text-primary md:px-8">
+    <section className="at-contact" aria-labelledby="at-contact-title">
 
-      <div className="mx-auto max-w-[720px]">
+      <div className="at-card at-contact__card">
 
-        <header>
+        <p className="at-label">Contact</p>
 
-          <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
-            Contact
-          </p>
-
-          <h1 className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium md:text-5xl">
-            Contact Us
-          </h1>
-
-          <p className="mt-3 mb-0 max-w-[60ch] text-base text-secondary">
-            Questions or feedback about Angelic? Send us a message and we'll
-            reply to the email address on your account.
-          </p>
-
-        </header>
-
+        <h1 id="at-contact-title" className="at-h2 at-contact__title">
+          Talk to <em className="at-accent">us</em>
+        </h1>
 
         {token ? (
 
-          <Card padding="lg" className="mt-8">
+          <>
 
-            <form onSubmit={handleSubmit} noValidate aria-label="Contact form">
+            <p className="at-body">
+              Signed in as <strong className="at-contact__who">{user?.name || user?.email || "your account"}</strong>.
+              {" "}We reply to your account email
+              {user?.email ? <> (<span className="at-contact__email">{user.email}</span>)</> : null}.
+            </p>
 
-              <div className="grid gap-5 md:grid-cols-2">
+            <form
+              className="at-contact__form"
+              onSubmit={handleSubmit}
+              noValidate
+              aria-label="Contact form"
+            >
 
-                <Input
-                  label="Name"
-                  value={user?.name || ""}
-                  disabled
-                />
+              <Input
+                label="Phone (optional)"
+                type="tel"
+                name="phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
+              />
 
-                <Input
-                  label="Email"
-                  type="email"
-                  value={user?.email || ""}
-                  disabled
-                />
+              <Input
+                label="Message"
+                name="message"
+                multiline
+                rows={5}
+                required
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (messageError) setMessageError("");
+                }}
+                error={messageError}
+                helperText={`${messageLength} / ${MESSAGE_MAX}`}
+                placeholder="Questions or feedback about Angelic…"
+                className={`at-contact__message ${overLimit ? "at-contact__message--over" : ""}`}
+              />
 
-                <Input
-                  label="Phone"
-                  type="tel"
-                  name="phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  helperText="Optional."
-                  autoComplete="tel"
-                  className="md:col-span-2"
-                />
+              <p className="at-small">Name and email come from your account.</p>
 
-                <Input
-                  label="Message"
-                  name="message"
-                  multiline
-                  rows={5}
-                  required
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    if (messageError) setMessageError("");
-                  }}
-                  error={messageError}
-                  className="md:col-span-2"
-                />
-
-              </div>
-
-              <p className="mt-4 mb-0 text-xs text-secondary">
-                Name and email come from your account.
-              </p>
-
-              <div className="mt-6 flex justify-end">
-                <Button type="submit" loading={loading} leadingIcon={<FiSend />}>
-                  {loading ? "Sending..." : "Send Message"}
-                </Button>
-              </div>
+              <button
+                type="submit"
+                className="at-btn at-btn--primary at-contact__send"
+                disabled={loading}
+                aria-busy={loading || undefined}
+              >
+                <FiSend aria-hidden="true" />
+                {loading ? "Sending..." : "Send message"}
+              </button>
 
             </form>
 
-          </Card>
+          </>
 
         ) : (
 
-          <Card tone="muted" padding="lg" className="mt-8">
+          <div className="at-contact__guest">
 
-            <div className="flex flex-col items-start gap-4">
+            <p className="at-body">
+              Questions or feedback about Angelic? Messages can be sent only
+              from a signed-in account, because we reply to the email address
+              on your account.
+            </p>
 
-              <span
-                aria-hidden="true"
-                className="inline-flex size-12 items-center justify-center rounded-pill bg-surface text-xl"
-              >
-                <FiMail />
-              </span>
-
+            <div className="at-contact__guest-box">
+              <span className="at-contact__guest-mark" aria-hidden="true"><i /></span>
               <div>
-                <h2 className="m-0 font-editorial text-2xl leading-tight font-medium">
-                  Log in to send us a message
-                </h2>
-                <p className="mt-2 mb-0 text-sm text-secondary">
-                  We use your account details so we can reply to you.
-                </p>
+                <p className="at-contact__guest-title">Log in to send us a message</p>
+                <p className="at-small">No account yet? Signing up takes a minute.</p>
               </div>
-
-              <Link
-                to="/login"
-                className="ag-focusable inline-flex min-h-11 items-center justify-center rounded-pill bg-accent px-6 text-sm font-medium text-on-accent no-underline transition-colors duration-150 hover:bg-accent-hover motion-reduce:transition-none"
-              >
-                Log in
-              </Link>
-
             </div>
 
-          </Card>
+            <div className="at-contact__guest-actions">
+              <Link to="/login" className="at-btn at-btn--primary">Log in</Link>
+              <Link to="/signup" className="at-btn at-btn--ghost">Create account</Link>
+            </div>
+
+          </div>
         )}
 
       </div>

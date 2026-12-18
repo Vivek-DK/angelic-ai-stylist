@@ -43,7 +43,7 @@ const ProfileMenu = ({ variant = "compact", placement = "down" }) => {
       : "right-0 top-full mt-2 w-64";
 
   const itemClass =
-    "ag-focusable flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 text-left font-body text-sm text-primary no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none";
+    "ag-focusable box-border flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-3 text-left font-body text-sm text-primary no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none";
 
   return (
     <div ref={containerRef} className={`relative ${variant === "sidebar" ? "w-full" : ""}`}>
@@ -56,7 +56,7 @@ const ProfileMenu = ({ variant = "compact", placement = "down" }) => {
         onClick={() => setOpen((value) => !value)}
         className={
           variant === "sidebar"
-            ? "ag-focusable flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-2 text-left font-body text-primary transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
+            ? "ag-focusable box-border flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-sm border-0 bg-transparent px-2 text-left font-body text-primary transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
             : "ag-focusable inline-flex size-11 cursor-pointer items-center justify-center rounded-pill border-0 bg-accent font-body text-sm font-semibold text-on-accent"
         }
       >
@@ -81,7 +81,7 @@ const ProfileMenu = ({ variant = "compact", placement = "down" }) => {
       {open && (
         <div
           id={menuId}
-          className={`absolute z-50 rounded-md border border-subtle bg-surface p-2 font-body text-primary ${panelPosition}`}
+          className={`absolute z-50 box-border rounded-md border border-subtle bg-surface p-2 font-body text-primary shadow-lift ${panelPosition}`}
         >
           {variant === "compact" && (
             <div className="border-b border-subtle px-3 pt-1 pb-3">

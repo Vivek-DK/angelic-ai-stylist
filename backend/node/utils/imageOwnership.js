@@ -37,6 +37,24 @@ const isOwnKey = (imageKey, userId) => {
 };
 
 
+// A save may delete an object only if it was uploaded for this save attempt
+// (P5). The key's timestamp is set by /api/upload/generate-url, whose link
+// lasts 300 s, and the browser saves straight after uploading. Anything
+// older, from the future, or with an unreadable timestamp is treated as
+// "not new" and is never deleted. Callers must also check that no history
+// record references the key.
+const NEW_UPLOAD_MAX_AGE_MS = 15 * 60 * 1000;
+const CLOCK_SKEW_MS = 60 * 1000;
+
+const isNewUploadKey = (imageKey, userId, now = Date.now()) => {
+  if (!isOwnKey(imageKey, userId)) return false;
+  const match = /\/(\d{13})-[0-9a-f]{16}$/.exec(imageKey);
+  if (!match) return false;
+  const uploadedAt = Number(match[1]);
+  return uploadedAt <= now + CLOCK_SKEW_MS &&
+    now - uploadedAt <= NEW_UPLOAD_MAX_AGE_MS;
+};
+
 const isLegacyKey = (imageKey) =>
   typeof imageKey === "string" &&
   LEGACY_KEY_PATTERN.test(imageKey);
@@ -73,6 +91,8 @@ module.exports = {
   ALLOWED_UPLOAD_TYPES,
   userPrefix,
   isOwnKey,
+  isNewUploadKey,
+  NEW_UPLOAD_MAX_AGE_MS,
   isLegacyKey,
   canUseRecordImage
 };

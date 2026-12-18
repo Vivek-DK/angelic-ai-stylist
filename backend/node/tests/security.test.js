@@ -673,6 +673,116 @@ test("S3: object disappears between HeadObject and GetObject → 400, not delete
   }
 });
 
+// ---- Deleting rejected objects: only new, unreferenced uploads ----
+
+// Key with an upload time `ageMs` in the past (negative = in the future).
+const keyAged = (userId, ageMs) =>
+  `users/${userId}/${Date.now() - ageMs}-${crypto.randomBytes(8).toString("hex")}`;
+const HOUR = 60 * 60 * 1000;
+
+test("S3: old referenced image that now fails the checks is never deleted", async () => {
+  for (const ageMs of [HOUR, 0]) {           // old key, and a recent key already in a record
+    const key = putObject(keyAged(A.user._id, ageMs), { size: MAX + 1 });
+    const old = seedHistory(A.user._id, key);
+    s3Calls.length = 0;
+    const r = await saveKey(key);
+    assert.equal(r.status, 413);
+    assert.equal(r.body.code, "IMAGE_TOO_LARGE");
+    assert.equal(deletes().length, 0, "referenced object kept");
+    assert.ok(s3Objects.has(key));
+    assert.equal(recordsWith(key), 1, "only the old record, no new one");
+    assert.ok(db.history.some((h) => h._id === old._id && h.imageKey === key));
+  }
+});
+
+test("S3: new, unreferenced invalid upload is deleted (and only that object)", async () => {
+  const kept = putObject(keyFor(A.user._id));          // unrelated valid object
+  const key = putObject(keyFor(A.user._id), { type: "image/jpeg", header: PNG_HEADER });
+  s3Calls.length = 0;
+  const r = await saveKey(key);
+  assert.equal(r.status, 400);
+  assert.equal(r.body.code, "IMAGE_CONTENT_INVALID");
+  assert.deepEqual(deletes(), [{ type: "DeleteObjectCommand", key }]);
+  assert.ok(!s3Objects.has(key) && s3Objects.has(kept));
+  assert.equal(recordsWith(key), 0);
+});
+
+test("S3: old or future-dated unreferenced invalid object is rejected but not deleted", async () => {
+  for (const ageMs of [HOUR, 16 * 60 * 1000, -10 * 60 * 1000]) {
+    const key = putObject(keyAged(A.user._id, ageMs), { size: MAX + 1 });
+    s3Calls.length = 0;
+    const r = await saveKey(key);
+    assert.equal(r.status, 413, String(ageMs));
+    assert.equal(deletes().length, 0, `not deleted (age ${ageMs} ms)`);
+    assert.ok(s3Objects.has(key));
+    assert.equal(recordsWith(key), 0);
+  }
+});
+
+test("S3: reference lookup fails → 500, nothing deleted, nothing saved", async () => {
+  const key = putObject(keyFor(A.user._id), { size: MAX + 1 });
+  const realExists = History.exists;
+  History.exists = async () => { throw Object.assign(new Error("SECRET-DB-DETAIL"), { name: "MongoNetworkError" }); };
+  try {
+    s3Calls.length = 0;
+    const r = await saveKey(key);
+    assert.equal(r.status, 500);
+    assert.equal(r.body.code, "IMAGE_CHECK_FAILED");
+    assert.ok(!JSON.stringify(r.body).includes("SECRET-DB-DETAIL"));
+    assert.equal(deletes().length, 0);
+    assert.ok(s3Objects.has(key));
+    assert.equal(recordsWith(key), 0);
+  } finally {
+    History.exists = realExists;
+  }
+});
+
+test("failed save keeps old or referenced objects; lookup failure deletes nothing", async () => {
+  // Valid but old (unreferenced) key: save fails → not deleted.
+  const oldKey = putObject(keyAged(A.user._id, HOUR));
+  failNextHistoryCreate = true;
+  s3Calls.length = 0;
+  assert.equal((await saveKey(oldKey)).status, 500);
+  assert.equal(deletes().length, 0);
+
+  // New key already used by a record: save fails → not deleted.
+  const refKey = putObject(keyFor(A.user._id));
+  seedHistory(A.user._id, refKey);
+  failNextHistoryCreate = true;
+  s3Calls.length = 0;
+  assert.equal((await saveKey(refKey)).status, 500);
+  assert.equal(deletes().length, 0);
+
+  // New key, reference lookup fails during cleanup: not deleted.
+  const newKey = putObject(keyFor(A.user._id));
+  const realExists = History.exists;
+  History.exists = async () => { throw new Error("db down"); };
+  failNextHistoryCreate = true;
+  s3Calls.length = 0;
+  try {
+    assert.equal((await saveKey(newKey)).status, 500);
+    assert.equal(deletes().length, 0);
+  } finally {
+    History.exists = realExists;
+  }
+});
+
+test("isNewUploadKey: own, 13-digit timestamp, at most 15 minutes old, not in the future", () => {
+  const { isNewUploadKey } = require("../utils/imageOwnership");
+  const now = 1_800_000_000_000;
+  const id = String(A.user._id);
+  const k = (ts, owner = id) => `users/${owner}/${ts}-0123456789abcdef`;
+  assert.equal(isNewUploadKey(k(now), id, now), true);
+  assert.equal(isNewUploadKey(k(now - 15 * 60 * 1000), id, now), true);
+  assert.equal(isNewUploadKey(k(now - 15 * 60 * 1000 - 1), id, now), false);
+  assert.equal(isNewUploadKey(k(now + 60 * 1000), id, now), true);       // small clock skew
+  assert.equal(isNewUploadKey(k(now + 60 * 1000 + 1), id, now), false);
+  assert.equal(isNewUploadKey(k(1_800_000_000), id, now), false);        // 10-digit (seconds): unreadable as new
+  assert.equal(isNewUploadKey(k(now, String(B.user._id)), id, now), false);
+  assert.equal(isNewUploadKey(`users/undefined/${now}-0123456789abcdef`, id, now), false);
+  assert.equal(isNewUploadKey(null, id, now), false);
+});
+
 // ================= P5 final: chatbot token =================
 
 const issueChatToken = (token) => call("POST", "/api/auth/chatbot-token", { token });

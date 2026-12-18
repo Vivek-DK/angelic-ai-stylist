@@ -30,6 +30,7 @@ const s3 = require(
 
 const {
   isOwnKey,
+  isNewUploadKey,
   isLegacyKey,
   canUseRecordImage
 } = require(
@@ -64,6 +65,20 @@ const deleteS3Object = (imageKey) =>
       Key: imageKey
     })
   );
+
+// Whether a save may delete `imageKey` (P5): only an object uploaded for
+// this save attempt (see isNewUploadKey) that no history record references.
+// Old or referenced objects are never deleted. Throws when the reference
+// lookup fails: callers must then not delete.
+const mayDeleteUpload = async (imageKey, userId) => {
+
+  if (!isNewUploadKey(imageKey, userId)) return false;
+
+  const referenced =
+    await History.exists({ imageKey });
+
+  return !referenced;
+};
 
 const router = express.Router();
 
@@ -173,9 +188,38 @@ router.post(
 
       if (!check.ok) {
 
-        // Only this user's own, existing object is removed (ownership was
-        // verified above; a missing object is never deleted).
+        // Only a new, unreferenced object of this user is removed (ownership
+        // was verified above; a missing object is never deleted). If the
+        // reference check fails, nothing is deleted and nothing is saved.
+        let deleteRejected = false;
+
         if (check.deletable) {
+
+          try {
+
+            deleteRejected =
+              await mayDeleteUpload(imageKey, req.user._id);
+
+          } catch (lookupErr) {
+
+            console.error(
+              "Image reference check failed:",
+              lookupErr?.name
+            );
+
+            return res.status(500).json({
+
+              success: false,
+
+              code: "IMAGE_CHECK_FAILED",
+
+              message:
+                "Couldn't verify the uploaded image. Please try again."
+            });
+          }
+        }
+
+        if (deleteRejected) {
 
           try {
 
@@ -242,14 +286,14 @@ router.post(
       } catch (createErr) {
 
         // Saving failed after the browser uploaded the image: remove that
-        // object, but only if it is this user's own key and no record
+        // object, but only if it was uploaded for this save and no record
         // references it.
         try {
 
-          const referenced =
-            await History.exists({ imageKey });
+          if (await mayDeleteUpload(imageKey, req.user._id)) {
 
-          if (!referenced) await deleteS3Object(imageKey);
+            await deleteS3Object(imageKey);
+          }
 
         } catch (cleanupErr) {
 

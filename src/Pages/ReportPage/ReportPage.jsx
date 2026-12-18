@@ -16,12 +16,11 @@ import {
 } from "../../services/historyService";
 
 import {
-  Card,
   ErrorState,
   Skeleton
 } from "../../Components/ui";
 
-// Legacy stylesheet stays imported until the later CSS cleanup.
+// Sand page behind the report spread (U4).
 import "./ReportPage.css";
 
 
@@ -70,21 +69,23 @@ const ReportPage = () => {
   if (loading) {
 
     return (
-      <section
-        aria-busy="true"
-        className="bg-background px-4 pt-10 pb-16 font-body text-primary md:px-8"
-      >
+      <section aria-busy="true" className="at-rep-page">
+
         <span className="ag-visually-hidden">Loading report…</span>
 
-        <Card padding="lg" className="mx-auto max-w-[860px]">
-          <Skeleton variant="text" lines={2} width="50%" />
-          <div className="mt-6">
-            <Skeleton height="280px" />
-          </div>
-          <div className="mt-6">
+        <div className="at-rep-page__skel" aria-hidden="true">
+          <div className="at-rep-page__skel-pg">
+            <Skeleton variant="text" lines={2} width="60%" />
+            <Skeleton height="290px" />
             <Skeleton variant="text" lines={3} />
           </div>
-        </Card>
+          <div className="at-rep-page__skel-pg">
+            <Skeleton variant="text" lines={1} width="30%" />
+            <Skeleton height="180px" />
+            <Skeleton height="110px" />
+          </div>
+        </div>
+
       </section>
     );
   }
@@ -93,20 +94,17 @@ const ReportPage = () => {
   if (!report) {
 
     return (
-      <section className="bg-background px-4 pt-10 pb-16 font-body text-primary md:px-8">
+      <section className="at-rep-page">
 
-        <div className="mx-auto max-w-[640px]">
+        <div className="at-rep-page__missing">
 
           <ErrorState
             title="Report not found"
             message="This report may have been deleted, or it belongs to another account."
           />
 
-          <Link
-            to="/dashboard"
-            className="ag-focusable mt-6 inline-flex min-h-11 items-center justify-center rounded-pill border border-strong px-6 text-sm font-medium text-primary no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
-          >
-            Go to Overview
+          <Link to="/dashboard" className="at-btn at-btn--ghost">
+            Go to your lookbook
           </Link>
 
         </div>
@@ -117,7 +115,7 @@ const ReportPage = () => {
 
 
   return (
-    <section className="bg-background px-4 pt-10 pb-16 md:px-8">
+    <section className="at-rep-page">
       <StyledReport report={report} />
     </section>
   );

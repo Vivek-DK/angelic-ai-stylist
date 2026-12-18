@@ -4,12 +4,13 @@ import React, {
   useContext
 } from "react";
 
-// Legacy stylesheet stays imported: its global classes (.icon, .save-btn,
-// .spin) still style Contact, UserProfile and Dashboard until their phase.
+// Results.css now holds the Atelier Results styles plus the two legacy
+// globals (.icon, .spin) that other pages may still use until the cleanup.
 import "./Results.css";
 
 import {
   FiCheck,
+  FiMessageCircle,
   FiPlus,
   FiSave
 } from "react-icons/fi";
@@ -44,10 +45,14 @@ import {
 
 import ColorPalette from "../ColorPalette/ColorPalette";
 
+import ClothingTryOn from "../ClothingTryOn/ClothingTryOn";
+
+import { FACE_SHAPE_PATHS } from "../Atelier";
+
+import { openChat } from "../Layout/navigation";
+
 import {
   Button,
-  Card,
-  Chip,
   Dialog,
   Input
 } from "../ui";
@@ -58,65 +63,40 @@ const NAME_MIN = 2;
 
 const NAME_MAX = 100;
 
+const HEX_PATTERN = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
 const isNumber = (value) =>
   typeof value === "number" && Number.isFinite(value);
 
+const clampPercent = (value) => Math.min(100, Math.max(0, value));
 
-// Labelled score meter. Shown for any numeric value, including 0.
-const ScoreMeter = ({ label, value, explanation }) => {
+// The six labels the backend returns (hex_to_skin_tone in main.py), with a
+// reference colour for each step of the scale. These are reference swatches,
+// not the measured skin colour.
+const TONE_SCALE = [
+  { label: "Fair", hex: "#F3D9C9" },
+  { label: "Light", hex: "#E8C1A0" },
+  { label: "Medium", hex: "#C68E6A" },
+  { label: "Olive", hex: "#A9764E" },
+  { label: "Brown", hex: "#7D5034" },
+  { label: "Dark", hex: "#4A2E20" }
+];
 
-  const available = isNumber(value);
+// Decorative sample dots per season (from the concept).
+const SEASONS = [
+  { label: "Spring", dots: ["#FF7F50", "#50C878", "#FADADD"] },
+  { label: "Summer", dots: ["#B0E0E6", "#D8BFD8", "#4682B4"] },
+  { label: "Autumn", dots: ["#E2725B", "#6B8E23", "#654321"] },
+  { label: "Winter", dots: ["#0F52BA", "#000000", "#E0115F"] }
+];
 
-  const percent = available ? Math.min(100, Math.max(0, value)) : 0;
+const SHAPE_NAMES = Object.keys(FACE_SHAPE_PATHS);
 
-  return (
-    <Card padding="md">
+// Donut ring: r = 45, circumference ≈ 283.
+const RING = 283;
 
-      <div className="flex items-baseline justify-between gap-3">
-
-        <h3 className="m-0 text-sm font-semibold">{label}</h3>
-
-        <span className="text-sm font-semibold tabular-nums">
-          {available ? `${Math.round(percent)}%` : "Not available"}
-        </span>
-
-      </div>
-
-      <div
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={available ? Math.round(percent) : undefined}
-        aria-valuetext={available ? `${Math.round(percent)}%` : "Not available"}
-        className="mt-3 h-2 overflow-hidden rounded-pill bg-surface-muted"
-      >
-        <div className="h-full rounded-pill bg-accent" style={{ width: `${percent}%` }} />
-      </div>
-
-      <p className="mt-3 mb-0 text-xs leading-relaxed text-secondary">{explanation}</p>
-
-    </Card>
-  );
-};
-
-
-const DetailCard = ({ label, value, children }) => (
-
-  <Card padding="md">
-
-    <h3 className="m-0 text-xs font-semibold tracking-[0.12em] text-secondary uppercase">
-      {label}
-    </h3>
-
-    <p className="mt-2 mb-0 font-editorial text-3xl leading-tight font-medium">
-      {value || "Not determined"}
-    </p>
-
-    {children}
-
-  </Card>
-);
+const known = (value) =>
+  typeof value === "string" && value.trim() && value !== "Unknown" ? value : null;
 
 
 const Result = () => {
@@ -136,6 +116,9 @@ const Result = () => {
   const [analysisName, setAnalysisName] = useState("");
 
   const [nameError, setNameError] = useState("");
+
+  // Colour shown on the try-on ({ hex, name, good }); null = default.
+  const [tryOn, setTryOn] = useState(null);
 
 
   // ==========================================
@@ -286,148 +269,321 @@ const Result = () => {
 
   const avoid = toColorList(data.avoidColors);
 
-  const season = data.toneSeason && data.toneSeason !== "Unknown" ? data.toneSeason : null;
+  const season = known(data.toneSeason);
 
-  const undertone = data.toneUndertone && data.toneUndertone !== "Unknown" ? data.toneUndertone : null;
+  const undertone = known(data.toneUndertone);
 
   const faceShapeConfidence = isNumber(data.faceShapeConfidence)
-    ? data.faceShapeConfidence * 100
+    ? clampPercent(data.faceShapeConfidence * 100)
     : null;
+
+  const toneMatch = isNumber(data.confidence) ? clampPercent(data.confidence) : null;
+
+  const toneStep = TONE_SCALE.find((t) => t.label === data.skinTone) || null;
+
+  const primaryShape = SHAPE_NAMES.includes(data.primaryFaceShape) ? data.primaryFaceShape : null;
+
+  const secondaryShape =
+    primaryShape && SHAPE_NAMES.includes(data.secondaryFaceShape) && data.secondaryFaceShape !== primaryShape
+      ? data.secondaryFaceShape
+      : null;
+
+  const faceShape = known(data.faceShape) && data.faceShape !== "Undetected" ? data.faceShape : null;
+
+  // Colour on the try-on: the user's pick, otherwise the first valid
+  // "suits you" colour (then the first "avoid" colour), as before.
+  const firstValid = (list) =>
+    list.find((c) => typeof c.hex === "string" && HEX_PATTERN.test(c.hex.trim())) || null;
+
+  const defaultSuit = firstValid(suitable);
+
+  const defaultAvoid = defaultSuit ? null : firstValid(avoid);
+
+  const activeColour =
+    tryOn ||
+    (defaultSuit
+      ? { ...defaultSuit, good: true }
+      : defaultAvoid
+        ? { ...defaultAvoid, good: false }
+        : null);
+
+  const pickFromPalette = (good) => (colour) => setTryOn({ ...colour, good });
+
+  const titleParts = [
+    known(data.skinTone),
+    season,
+    faceShape
+  ];
 
 
   return (
 
-    <section className="bg-background px-4 pt-10 pb-16 font-body text-primary md:px-8">
+    <section className="at-res">
 
-      <div className="mx-auto max-w-[1100px]">
+      <header className="at-res__head">
 
-        <header>
+        <div>
 
-          <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
-            Your analysis
-          </p>
+          <p className="at-label">Your latest analysis</p>
 
-          <h1 className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium md:text-5xl">
-            Your colour and face-shape profile
+          <h1 className="at-h1 at-res__title">
+            {titleParts.some(Boolean) ? (
+              <>
+                {titleParts[0]}
+                {titleParts[0] && (season || faceShape) && ", "}
+                {season && <em className="at-accent">{season}</em>}
+                {season && faceShape && ", "}
+                {faceShape}
+              </>
+            ) : (
+              <>Your colour <em className="at-accent">profile</em></>
+            )}
           </h1>
 
-          <p className="mt-3 mb-0 max-w-[60ch] text-base text-secondary">
-            AI estimates from your photo. Lighting, pose and camera can change
-            the result, so treat them as a starting point.
-          </p>
+        </div>
 
-        </header>
+        <span className="at-chip at-chip--est">
+          AI estimates: lighting and pose can change them
+        </span>
+
+      </header>
 
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
+      <div className="at-res__body">
 
-          <Card padding="sm" className="overflow-hidden">
+        <div className="at-res__grid">
 
-            <img
-              src={data.imageSrc}
-              alt="Your uploaded photo"
-              className="block h-auto w-full rounded-sm object-cover"
+          <div className="at-card at-res__drape">
+
+            <ClothingTryOn
+              imageSrc={data.imageSrc}
+              suitable={suitable}
+              avoid={avoid}
+              selected={activeColour}
+              onSelect={setTryOn}
             />
 
-          </Card>
+          </div>
 
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="at-res__tiles">
 
-            <DetailCard label="Skin tone" value={data.skinTone}>
+            {/* Skin tone */}
+            <article className="at-res__tile at-res__tile--skin">
 
-              {undertone && (
-                <div className="mt-3">
-                  <Chip>{undertone} undertone</Chip>
+              <div className="at-res__tile-top">
+
+                <div>
+                  <h2 className="at-label">Skin tone</h2>
+                  <p className="at-res__val">{data.skinTone || "Not determined"}</p>
+                  {undertone && (
+                    <span className="at-chip at-chip--est">{undertone} undertone · estimate</span>
+                  )}
                 </div>
-              )}
 
-            </DetailCard>
+                {toneStep && (
+                  <span
+                    className="at-res__tone-big"
+                    style={{ backgroundColor: toneStep.hex }}
+                    title={`Reference colour for ${toneStep.label}`}
+                    aria-hidden="true"
+                  />
+                )}
 
-            <DetailCard label="Season" value={season}>
-
-              <p className="mt-2 mb-0 text-xs text-secondary">
-                Estimated from your skin tone.
-              </p>
-
-            </DetailCard>
-
-            <DetailCard label="Face shape" value={data.faceShape}>
-
-              <div className="mt-3">
-                <Chip>AI estimate</Chip>
               </div>
 
-              {data.primaryFaceShape && (
-                <p className="mt-3 mb-0 text-sm">Primary match: {data.primaryFaceShape}</p>
+              {toneStep && (
+                <ol className="at-res__scale" aria-label="Skin tone scale">
+                  {TONE_SCALE.map((t) => {
+                    const on = t.label === toneStep.label;
+                    return (
+                      <li key={t.label} className={on ? "is-on" : undefined} aria-current={on ? "true" : undefined}>
+                        <i style={{ backgroundColor: t.hex }} aria-hidden="true" />
+                        {t.label}
+                        {on && <span className="ag-visually-hidden"> (your result)</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
 
-              <p className="mt-3 mb-0 text-xs leading-relaxed text-secondary">
-                Face-shape detection is experimental and can be wrong. Use it
-                as a starting point, not a verdict.
+            </article>
+
+
+            {/* Season */}
+            <article className="at-res__tile at-res__tile--season">
+
+              <h2 className="at-label">Season</h2>
+
+              <p className="at-res__val">{season || "Not determined"}</p>
+
+              <span className="at-chip at-chip--est">Estimate · from your skin tone</span>
+
+              <ul className="at-res__seasons" aria-label="Seasons">
+                {SEASONS.map((s) => {
+                  const on = s.label === season;
+                  return (
+                    <li key={s.label} className={on ? "is-on" : undefined} aria-current={on ? "true" : undefined}>
+                      <span className="at-res__season-dots" aria-hidden="true">
+                        {s.dots.map((d) => <i key={d} style={{ backgroundColor: d }} />)}
+                      </span>
+                      {s.label}
+                      {on && <span className="ag-visually-hidden"> (your result)</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+
+            </article>
+
+
+            {/* Face shape */}
+            <article className="at-res__tile at-res__tile--shape">
+
+              <h2 className="at-label">Face shape</h2>
+
+              <p className="at-res__val">{data.faceShape || "Not determined"}</p>
+
+              <ul className="at-res__shapes" aria-label="Face shapes">
+                {SHAPE_NAMES.map((name) => {
+                  const on = name === primaryShape;
+                  const sec = name === secondaryShape;
+                  return (
+                    <li
+                      key={name}
+                      className={on ? "is-on" : sec ? "is-sec" : undefined}
+                      aria-current={on ? "true" : undefined}
+                    >
+                      <svg viewBox="0 0 54 68" aria-hidden="true">
+                        <path d={FACE_SHAPE_PATHS[name]} />
+                      </svg>
+                      {name}
+                      {on && <span className="ag-visually-hidden"> (top match)</span>}
+                      {sec && <span className="ag-visually-hidden"> (second match)</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div
+                className="at-res__meter"
+                role="meter"
+                aria-label="Model confidence"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={faceShapeConfidence !== null ? Math.round(faceShapeConfidence) : undefined}
+                aria-valuetext={faceShapeConfidence !== null ? `${Math.round(faceShapeConfidence)}%` : "Not available"}
+              >
+                <b style={{ width: `${faceShapeConfidence ?? 0}%` }} />
+              </div>
+
+              <p className="at-small">
+                Model confidence{" "}
+                <strong>{faceShapeConfidence !== null ? `${Math.round(faceShapeConfidence)}%` : "not available"}</strong>
+                : how strongly the model favours this shape, not accuracy.
+                {secondaryShape && ` Second match: ${secondaryShape}.`}
+                {" "}Face-shape detection is experimental and can be wrong.
               </p>
 
-            </DetailCard>
+            </article>
 
-            <div className="grid gap-4">
 
-              <ScoreMeter
-                label="Tone Match"
-                value={isNumber(data.confidence) ? data.confidence : null}
-                explanation="How closely your measured skin colour matches the nearest reference tone (100% = exact match). It is not a measure of accuracy."
-              />
+            {/* Tone match */}
+            <article className="at-res__tile at-res__tile--match">
 
-              <ScoreMeter
-                label="Model Confidence"
-                value={faceShapeConfidence}
-                explanation="How strongly the face-shape model favours its top shape. It is not a measure of accuracy."
-              />
+              <h2 className="at-label">Tone match</h2>
 
-            </div>
+              <div className="at-res__donut">
+
+                <div
+                  className="at-res__ring"
+                  role="meter"
+                  aria-label="Tone match"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={toneMatch !== null ? Math.round(toneMatch) : undefined}
+                  aria-valuetext={toneMatch !== null ? `${Math.round(toneMatch)}%` : "Not available"}
+                >
+                  <svg viewBox="0 0 112 112" aria-hidden="true">
+                    <circle className="at-res__ring-bg" cx="56" cy="56" r="45" />
+                    {toneMatch !== null && (
+                      <circle
+                        className="at-res__ring-fg"
+                        cx="56"
+                        cy="56"
+                        r="45"
+                        style={{ "--off": RING * (1 - toneMatch / 100) }}
+                      />
+                    )}
+                  </svg>
+                  <b aria-hidden="true">{toneMatch !== null ? `${Math.round(toneMatch)}%` : "—"}</b>
+                </div>
+
+                <p className="at-small">
+                  How closely your measured skin colour matches the nearest
+                  reference tone (100% = exact match). It is not a measure of
+                  accuracy.
+                </p>
+
+              </div>
+
+            </article>
 
           </div>
 
         </div>
 
 
-        <Card padding="lg" className="mt-8">
-
+        <div className="at-res__pal">
           <ColorPalette
-            title="Colours that suit you"
-            description="Suggestions are based on the depth of your skin tone."
+            variant="atelier"
+            title={<>Colours that <em className="at-accent">suit you</em></>}
+            meta={suitable.length ? `${suitable.length} shades · based on skin depth` : ""}
             colors={suitable}
+            selectedHex={activeColour?.good ? activeColour.hex : null}
+            onSelect={pickFromPalette(true)}
           />
+        </div>
 
-          <div className="mt-8 border-t border-subtle pt-8">
+        <div className="at-res__pal">
+          <ColorPalette
+            variant="atelier"
+            avoid
+            title="Colours to avoid"
+            meta={avoid.length ? `${avoid.length} shades` : ""}
+            colors={avoid}
+            selectedHex={activeColour && !activeColour.good ? activeColour.hex : null}
+            onSelect={pickFromPalette(false)}
+          />
+        </div>
 
-            <ColorPalette
-              title="Colours to avoid"
-              colors={avoid}
-            />
 
-          </div>
+        <div className="at-res__actions">
 
-        </Card>
-
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-
-          <Button
-            size="lg"
+          <button
+            type="button"
+            className="at-btn at-btn--primary"
             onClick={handleSaveClick}
-            disabled={saved}
-            loading={saving}
-            leadingIcon={saved ? <FiCheck /> : <FiSave />}
+            disabled={saved || saving}
+            aria-busy={saving || undefined}
           >
-            {saving ? "Saving…" : saved ? "Saved" : "Save Analysis"}
-          </Button>
+            {saving ? (
+              <span className="at-res__spinner" aria-hidden="true" />
+            ) : saved ? (
+              <FiCheck aria-hidden="true" />
+            ) : (
+              <FiSave aria-hidden="true" />
+            )}
+            {saving ? "Saving…" : saved ? "Saved to lookbook" : "Save to lookbook"}
+          </button>
 
-          <Link
-            to="/analysis"
-            className="ag-focusable inline-flex min-h-[52px] items-center justify-center gap-2 rounded-pill border border-strong px-8 text-base font-medium text-primary no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
-          >
+          <Link to="/analysis" className="at-btn at-btn--ghost">
             <FiPlus aria-hidden="true" /> New analysis
           </Link>
+
+          <button type="button" className="at-btn at-btn--ghost" onClick={openChat}>
+            <FiMessageCircle aria-hidden="true" /> Ask the stylist about this palette
+          </button>
 
         </div>
 

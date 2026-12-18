@@ -1,0 +1,130 @@
+/* ==========================================
+   CONTACT — Atelier Light (U6)
+   Calm form card from the concept's "Profile · Contact" frame.
+   Colours come only from the --ag-* tokens.
+========================================== */
+
+.at-contact {
+  background: var(--ag-bg);
+  color: var(--ag-text);
+  font-family: var(--ag-font-body);
+  /* Bottom space keeps the send button clear of the chat launcher. */
+  padding: 48px 20px 128px;
+}
+
+.at-contact__card {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 34px;
+}
+
+.at-contact .at-contact__title { margin: 12px 0 8px; }
+
+.at-contact__who {
+  color: var(--ag-text);
+  font-weight: 600;
+}
+
+.at-contact__email { overflow-wrap: anywhere; }
+
+/* ---------- Form ---------- */
+.at-contact__form {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.at-contact .ag-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.at-contact .ag-field__control {
+  border-width: 1.5px;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.906rem;
+  transition:
+    border-color 0.2s var(--ag-ease-out),
+    box-shadow 0.2s var(--ag-ease-out);
+}
+
+.at-contact .ag-field__control:focus {
+  outline: none;
+  border-color: var(--ag-primary);
+  box-shadow: 0 0 0 4px var(--ag-primary-soft);
+}
+
+.at-contact textarea.ag-field__control { min-height: 140px; }
+
+/* Character counter (the Input helper text) sits right-aligned. */
+.at-contact__message .ag-field__helper {
+  text-align: right;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-contact__message--over .ag-field__helper {
+  color: var(--ag-danger);
+  font-weight: 600;
+}
+
+.at-contact__send {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+/* ---------- Signed out ---------- */
+.at-contact__guest-box {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-radius: var(--ag-radius-md);
+  background: var(--ag-gold-soft);
+}
+
+.at-contact__guest-mark {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ag-surface);
+  display: grid;
+  place-items: center;
+}
+
+.at-contact__guest-mark i {
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  background: var(--ag-primary);
+}
+
+.at-contact__guest-title {
+  margin: 0 0 2px;
+  font-weight: 600;
+  color: var(--ag-text);
+}
+
+.at-contact__guest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .at-contact { padding: 28px 16px 140px; }
+  .at-contact__card { padding: 24px 20px; }
+  .at-contact__send { justify-self: stretch; }
+  .at-contact__guest-actions .at-btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-contact .ag-field__control { transition: none; }
+}

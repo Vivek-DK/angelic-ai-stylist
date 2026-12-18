@@ -6,8 +6,9 @@ import React, {
   useState
 } from "react";
 
-// Legacy stylesheet stays imported: it still sets global body.dark styling
-// and .spin, which other pages rely on until the CSS cleanup phase.
+// Lookbook styles (U4). The legacy global body.dark gradient and .spin
+// that used to live here are gone: tokens.css sets the dark background and
+// Results.css still defines .spin for its own pages.
 import "./Dashboard.css";
 
 import {
@@ -17,7 +18,6 @@ import {
 
 import {
   FiInbox,
-  FiPlus,
   FiSearch
 } from "react-icons/fi";
 
@@ -40,13 +40,13 @@ import { shareReport } from "../../utils/shareReport";
 
 import HistoryCard from "../../Components/HistoryCard/HistoryCard";
 
+import { FACE_SHAPE_PATHS } from "../../Components/Atelier";
+
 import {
   Button,
-  Card,
   Dialog,
   EmptyState,
   ErrorState,
-  Input,
   Skeleton
 } from "../../Components/ui";
 
@@ -54,15 +54,56 @@ import {
 const SEARCH_DEBOUNCE_MS = 500;
 
 
+// Approximate tone colours for the stat card dot (decorative only; the
+// saved record holds the tone label, not a measured colour).
+const TONE_DOTS = {
+  Fair: "#F1D3BC",
+  Light: "#E3B994",
+  Medium: "#C68E6A",
+  Olive: "#A47A55",
+  Brown: "#7C5238",
+  Dark: "#4A3123"
+};
+
+
+const greetingFor = (date) => {
+
+  const hour = date.getHours();
+
+  if (hour < 12) return "Good morning";
+
+  if (hour < 18) return "Good afternoon";
+
+  return "Good evening";
+};
+
+
 const CardSkeleton = () => (
 
-  <Card padding="none" className="overflow-hidden">
-    <Skeleton height="200px" />
-    <div className="flex flex-col gap-4 p-5">
+  <div className="at-dash-skel">
+    <Skeleton height="190px" />
+    <div className="at-dash-skel__bd">
       <Skeleton variant="text" lines={2} />
-      <Skeleton height="56px" />
+      <Skeleton height="36px" />
     </div>
-  </Card>
+  </div>
+);
+
+
+const StatCard = ({ icon, iconClass, value, label }) => (
+
+  <div className="at-dash-stat">
+
+    <span className={`at-dash-stat__ic ${iconClass}`} aria-hidden="true">
+      {icon}
+    </span>
+
+    <div className="at-dash-stat__txt">
+      <b>{value}</b>
+      <span>{label}</span>
+    </div>
+
+  </div>
 );
 
 
@@ -78,6 +119,9 @@ const Dashboard = () => {
   // =========================================
 
   const [history, setHistory] = useState([]);
+
+  // Last unfiltered list, so the stat cards don't change while searching.
+  const [allHistory, setAllHistory] = useState([]);
 
   const [pageLoading, setPageLoading] = useState(true);
 
@@ -135,6 +179,8 @@ const Dashboard = () => {
       const response = await fetchHistory(searchTerm);
 
       setHistory(response || []);
+
+      if (searchTerm.trim() === "") setAllHistory(response || []);
 
       setLoadError(false);
 
@@ -247,6 +293,8 @@ const Dashboard = () => {
 
       setHistory((prev) => prev.filter((item) => item._id !== entry._id));
 
+      setAllHistory((prev) => prev.filter((item) => item._id !== entry._id));
+
       toast.success("Analysis deleted.");
 
     } catch (err) {
@@ -285,128 +333,172 @@ const Dashboard = () => {
     : `${history.length} saved ${history.length === 1 ? "analysis" : "analyses"}`;
 
 
+  // Stat cards, from the unfiltered list (newest first from the API).
+  const latest = allHistory[0];
+
+  const latestTone = latest?.skinTone;
+
+  const latestShape = latest?.faceShape;
+
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+
+  const greeting = greetingFor(new Date());
+
+
   return (
 
-    // pb-32 keeps the last controls clear of the floating chat launcher.
-    <section className="bg-background px-4 pt-10 pb-32 font-body text-primary md:px-8">
+    <section className="at-dash">
 
-      <div className="mx-auto max-w-[1200px]">
+      <div className="at-dash__inner">
 
-        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <header className="at-dash__head">
 
           <div>
 
-            <p className="m-0 text-xs font-semibold tracking-[0.2em] text-secondary uppercase">
-              Your saved analyses
+            <p className="at-label">
+              {firstName ? `${greeting}, ${firstName}` : greeting}
             </p>
 
-            <h1 className="mt-3 mb-0 font-editorial text-4xl leading-tight font-medium md:text-5xl">
-              Overview
+            <h1 className="at-h1 at-dash__title">
+              Your <em className="at-accent">lookbook</em>
             </h1>
-
-            {!pageLoading && !loadError && (
-              <p className="mt-2 mb-0 text-sm text-secondary" aria-live="polite">
-                {resultLabel}
-              </p>
-            )}
 
           </div>
 
-          <Link
-            to="/analysis"
-            className="ag-focusable inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-pill bg-accent px-6 text-sm font-medium text-on-accent no-underline transition-colors duration-150 hover:bg-accent-hover motion-reduce:transition-none md:self-auto"
-          >
-            <FiPlus aria-hidden="true" /> New analysis
+          <Link to="/analysis" className="at-btn at-btn--primary">
+            <span aria-hidden="true">＋</span> New analysis
           </Link>
 
         </header>
 
 
+        {!pageLoading && !loadError && (
+
+          <div className="at-dash-stats">
+
+            <StatCard
+              icon="▦"
+              iconClass="at-dash-stat__ic--brand"
+              value={allHistory.length}
+              label={allHistory.length === 1 ? "Saved analysis" : "Saved analyses"}
+            />
+
+            <StatCard
+              icon={
+                TONE_DOTS[latestTone]
+                  ? <i className="at-dash-stat__dot" style={{ background: TONE_DOTS[latestTone] }} />
+                  : "◐"
+              }
+              iconClass="at-dash-stat__ic--peach"
+              value={latestTone || "—"}
+              label="Latest skin tone"
+            />
+
+            <StatCard
+              icon={
+                FACE_SHAPE_PATHS[latestShape]
+                  ? (
+                    <svg viewBox="0 0 54 68" className="at-dash-stat__shape">
+                      <path d={FACE_SHAPE_PATHS[latestShape]} />
+                    </svg>
+                  )
+                  : "◯"
+              }
+              iconClass="at-dash-stat__ic--sage"
+              value={latestShape || "—"}
+              label="Latest face shape"
+            />
+
+          </div>
+        )}
+
+
         {/* Search stays mounted in every state so focus is never lost. */}
 
-        <div className="mt-8 max-w-[520px]">
+        <div className="at-dash-search">
 
-          <Input
-            type="search"
-            label="Search analyses"
-            placeholder="Search by name…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            autoComplete="off"
-          />
+          <label className="at-dash-search__field">
 
-          <p className="mt-2 mb-0 min-h-5 text-xs text-secondary" role="status">
-            {searchLoading && (
-              <span className="inline-flex items-center gap-2">
-                <FiSearch aria-hidden="true" /> Searching…
-              </span>
-            )}
+            <span className="ag-visually-hidden">Search analyses</span>
+
+            <FiSearch aria-hidden="true" className="at-dash-search__icon" />
+
+            <input
+              type="search"
+              placeholder="Search by name…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              autoComplete="off"
+            />
+
+          </label>
+
+          <p className="at-small at-dash-search__status" role="status" aria-live="polite">
+            {searchLoading
+              ? "Searching…"
+              : !pageLoading && !loadError
+                ? resultLabel
+                : ""}
           </p>
 
         </div>
 
 
-        <div className="mt-6">
+        {pageLoading ? (
 
-          {pageLoading ? (
+          <div aria-busy="true" className="at-dash-grid">
+            <span className="ag-visually-hidden">Loading your analyses…</span>
+            <CardSkeleton />
+            <CardSkeleton />
+            <CardSkeleton />
+          </div>
 
-            <div aria-busy="true" className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              <span className="ag-visually-hidden">Loading your analyses…</span>
-              <CardSkeleton />
-              <CardSkeleton />
-              <CardSkeleton />
-            </div>
+        ) : loadError ? (
 
-          ) : loadError ? (
+          <ErrorState
+            title="We couldn't load your analyses"
+            message="Check your connection and try again."
+            onRetry={() => loadHistory(search)}
+          />
 
-            <ErrorState
-              title="We couldn't load your analyses"
-              message="Check your connection and try again."
-              onRetry={() => loadHistory(search)}
+        ) : history.length === 0 ? (
+
+          <div className="at-dash-empty">
+            <EmptyState
+              icon={<FiInbox />}
+              title="No Analysis Found"
+              description={
+                isSearching
+                  ? `No result for "${search}"`
+                  : "Save your first analysis."
+              }
+              action={
+                !isSearching && (
+                  <Link to="/analysis" className="at-btn at-btn--ghost">
+                    Start an analysis
+                  </Link>
+                )
+              }
             />
+          </div>
 
-          ) : history.length === 0 ? (
+        ) : (
 
-            <Card>
-              <EmptyState
-                icon={<FiInbox />}
-                title="No Analysis Found"
-                description={
-                  isSearching
-                    ? `No result for "${search}"`
-                    : "Save your first analysis."
-                }
-                action={
-                  !isSearching && (
-                    <Link
-                      to="/analysis"
-                      className="ag-focusable inline-flex min-h-11 items-center justify-center rounded-pill border border-strong px-6 text-sm font-medium text-primary no-underline transition-colors duration-150 hover:bg-hover motion-reduce:transition-none"
-                    >
-                      Start an analysis
-                    </Link>
-                  )
-                }
-              />
-            </Card>
-
-          ) : (
-
-            <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
-              {history.map((entry) => (
-                <li key={entry._id} className="flex">
-                  <HistoryCard
-                    entry={entry}
-                    deleting={deletingId === entry._id}
-                    onView={handleOpenReport}
-                    onShare={(item) => shareReport(item._id)}
-                    onDelete={setPendingDelete}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-
-        </div>
+          <ul className="at-dash-grid">
+            {history.map((entry, index) => (
+              <li key={entry._id}>
+                <HistoryCard
+                  entry={entry}
+                  index={index}
+                  deleting={deletingId === entry._id}
+                  onView={handleOpenReport}
+                  onShare={(item) => shareReport(item._id)}
+                  onDelete={setPendingDelete}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
 
       </div>
 
