@@ -83,11 +83,12 @@
 }
 
 /* ---------- Shell integration with the existing chatbot launcher ----------
-   When the mobile bottom navigation is shown (AppLayout below 768 px), lift
-   the existing launcher above the bar and the device safe area. The chat
-   panel (z-index 999) still opens above the bar (z-index 900). */
+   When the mobile bottom navigation is shown (AppLayout below 768 px), hide
+   the floating launcher: the bar's "Stylist" item opens the same chat, and
+   the floating button covered page content. The chat panel (z-index 999)
+   still opens above the bar (z-index 900). */
 @media (max-width: 767px) {
   body.ag-has-bottom-nav .chat-launch-btn {
-    bottom: calc(80px + env(safe-area-inset-bottom));
+    display: none;
   }
 }

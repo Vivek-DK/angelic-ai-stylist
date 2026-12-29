@@ -50,6 +50,8 @@ import useSocketNotifications from "./hooks/useSocketNotifications";
 
 import useLenis from "./hooks/useLenis";
 
+import { wakeServers } from "./utils/wakeServers";
+
 
 // ==========================================
 // COMPONENTS
@@ -337,6 +339,17 @@ const App = () => {
     document.body.classList.add("light");
 
     localStorage.removeItem("theme");
+
+  }, []);
+
+
+  // ========================================
+  // WAKE THE BACKENDS (free Render instances sleep when idle)
+  // ========================================
+
+  useEffect(() => {
+
+    wakeServers();
 
   }, []);
 

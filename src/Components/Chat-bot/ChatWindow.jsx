@@ -144,7 +144,7 @@
             onClick={() => setVisible(true)}
           >
             <span className="at-chat-av at-chat-av--sm" aria-hidden="true"><i /></span>
-            Ask the stylist
+            <span className="at-chat-launch-label">Ask the stylist</span>
           </button>
         )}
 

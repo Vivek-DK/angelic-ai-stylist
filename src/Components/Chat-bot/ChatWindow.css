@@ -320,7 +320,26 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 767px) {
-  .chat-launch-btn.at-chat-launch { right: 16px; bottom: 20px; }
+  /* Phones: a 52 px round button (avatar only) so it covers less of the
+     page. The label stays readable by screen readers. */
+  .chat-launch-btn.at-chat-launch {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+
+  .at-chat-launch-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 
   .at-chat-panel {
     left: 12px;

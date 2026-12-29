@@ -332,5 +332,21 @@ class StoneUploadTests(unittest.TestCase):
         self.assertIn("face", r.json()["detail"].lower())
 
 
+class ColourListTests(unittest.TestCase):
+    """A colour must never be both recommended and to-avoid for one tone."""
+
+    def test_no_colour_in_both_lists(self):
+        suitable = main.get_suitable_colors()
+        avoid = main.get_avoid_colors()
+        self.assertEqual(set(suitable), set(avoid))
+        for tone in suitable:
+            good_hex = {c["hex"].upper() for c in suitable[tone]}
+            good_name = {c["name"].lower() for c in suitable[tone]}
+            for c in avoid[tone]:
+                with self.subTest(tone=tone, colour=c["name"]):
+                    self.assertNotIn(c["hex"].upper(), good_hex)
+                    self.assertNotIn(c["name"].lower(), good_name)
+
+
 if __name__ == "__main__":
     unittest.main()

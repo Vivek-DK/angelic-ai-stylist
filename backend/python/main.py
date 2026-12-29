@@ -304,7 +304,6 @@ def get_suitable_colors():
         "Olive": [
             {"hex": "#8B4513", "name": "Warm Brown"},
             {"hex": "#C3B091", "name": "Khaki"},
-            {"hex": "#F5F5DC", "name": "Beige"},
             {"hex": "#E2725B", "name": "Terracotta"},
             {"hex": "#50C878", "name": "Emerald"},
             {"hex": "#E0115F", "name": "Ruby"},
@@ -413,7 +412,6 @@ def get_avoid_colors():
             {"hex": "#FF8C00", "name": "Bright Orange"},
             {"hex": "#39FF14", "name": "Neon Green"},
             {"hex": "#FFFF00", "name": "Neon Yellow"},
-            {"hex": "#8B4513", "name": "Warm Brown"},
             {"hex": "#A0522D", "name": "Sienna"},
         ],
         "Brown": [

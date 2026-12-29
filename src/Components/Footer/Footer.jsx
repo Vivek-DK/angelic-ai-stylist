@@ -4,13 +4,14 @@ import { Logo } from "../Atelier";
 import { PUBLIC_NAV_ITEMS } from "../Layout/navigation";
 
 // Public footer (restyled in U1 "Atelier"). Only links to existing routes;
-// no invented business details, social accounts or policies.
+// no invented business details, social accounts or policies. Extra bottom
+// space below 768 px keeps the last line clear of the round chat button.
 const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
     <footer className="border-t border-soft bg-surface font-body text-primary">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-7 md:flex-row md:items-center md:gap-8 md:px-8">
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 pt-7 pb-[88px] md:flex-row md:items-center md:gap-8 md:px-8 md:pb-7">
         <Logo size="sm" className="rounded-sm" />
 
         <nav aria-label="Footer">
