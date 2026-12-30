@@ -4,20 +4,15 @@ const crypto = require("crypto");
 
 const auth = require("../middleware/auth");
 
-const s3 = require("../utils/s3");
-
 const {
   ALLOWED_UPLOAD_TYPES,
   userPrefix
 } = require("../utils/imageOwnership");
 
 const {
-  PutObjectCommand
-} = require("@aws-sdk/client-s3");
-
-const {
-  getSignedUrl
-} = require("@aws-sdk/s3-request-presigner");
+  activeProvider,
+  forProvider
+} = require("../utils/storage");
 
 const router = express.Router();
 
@@ -81,47 +76,19 @@ router.post(
 
 
       // ======================================
-      // S3 COMMAND
+      // SIGNED UPLOAD (S3 or Cloudinary, see utils/storage.js)
       // ======================================
 
-      const command =
-        new PutObjectCommand({
+      // S3: presigned PUT (uploadUrl). Cloudinary: signed multipart POST
+      // (uploadUrl + uploadFields). The browser picks the method by
+      // `provider`; uploadUrl, imageKey and imageUrl keep their meaning.
+      const provider = activeProvider();
 
-          Bucket:
-            process.env.AWS_BUCKET_NAME,
-
-          Key:
-            imageKey,
-
-          ContentType:
-            fileType
-        });
-
-
-      // ======================================
-      // SIGNED URL
-      // ======================================
-
-      const uploadUrl =
-        await getSignedUrl(
-
-          s3,
-
-          command,
-
-          {
-            expiresIn: 300
-          }
+      const upload =
+        await forProvider(provider).createUpload(
+          imageKey,
+          fileType
         );
-
-
-      // ======================================
-      // PUBLIC IMAGE URL
-      // ======================================
-
-      const imageUrl =
-
-        `https://${process.env.AWS_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${imageKey}`;
 
 
       // ======================================
@@ -132,11 +99,17 @@ router.post(
 
         success: true,
 
-        uploadUrl,
+        provider,
+
+        uploadUrl: upload.uploadUrl,
+
+        ...(upload.uploadFields
+          ? { uploadFields: upload.uploadFields }
+          : {}),
 
         imageKey,
 
-        imageUrl
+        imageUrl: upload.imageUrl
       });
 
     } catch (err) {

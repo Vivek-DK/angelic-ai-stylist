@@ -21,11 +21,15 @@ Real `.env` files are gitignored. Each service has a committed `.env.example` wi
 | | | `JWT_SECRET` | JWT signing secret; also derives the OTP hashing key |
 | | | `MAIL_USER`, `MAIL_PASS` | Gmail sender (App Password) |
 | | | `CONTACT_EMAIL` | Inbox for contact-form messages (optional, defaults to `MAIL_USER`) |
-| | | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET_NAME` | S3 photo storage |
+| | | `STORAGE_PROVIDER` | Lookbook photo storage: `cloudinary`, or `s3` (default when unset) |
+| | | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET_NAME` | S3 photo storage (also needed to show older S3 photos) |
+| | | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary photo storage (when `STORAGE_PROVIDER=cloudinary`) |
 | Python | `backend/python/.env` | `OPENROUTER_API_KEY` | Chatbot model access |
 | | | `JWT_SECRET` | **Same value as Node's**; verifies the 3-minute chatbot tokens Node issues for `/api/chat` |
 
-Not used by the code (safe to drop from real env files when convenient): `VITE_NODE_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RAPIDAPI_KEY`.
+Not used by the code (safe to drop from real env files when convenient): `VITE_NODE_URL`, `RAPIDAPI_KEY`.
+
+Cloudinary storage (`backend/node/utils/cloudinaryStorage.js`, switched by `utils/storage.js`): Node signs a direct browser upload (`public_id` = the same `users/<id>/<timestamp>-<hex>` key, `type: authenticated`, `allowed_formats: jpg,png`, `overwrite: false`). `/api/history/add` checks the stored image through the Admin API (exists, at most 5,242,880 bytes, format jpg/png; Cloudinary decodes every upload) with the same codes and deletion rules as S3. Photos are private and shown through signed delivery URLs; unlike S3 links these do not expire. Each history record stores `storageProvider` (missing = S3), so old S3 photos still use S3.
 
 ## Local development
 

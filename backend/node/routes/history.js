@@ -14,18 +14,12 @@ const {
   "../validators/historyValidator"
 );
 
-const generateViewUrl = require(
-  "../utils/generateViewUrl"
-);
-
 const {
-  DeleteObjectCommand
+  activeProvider,
+  providerOf,
+  forProvider
 } = require(
-  "@aws-sdk/client-s3"
-);
-
-const s3 = require(
-  "../utils/s3"
+  "../utils/storage"
 );
 
 const {
@@ -43,28 +37,26 @@ const {
   "../socket"
 );
 
-const {
-  verifyUploadedImage
-} = require(
-  "../utils/verifyUploadedImage"
-);
-
 
 // Signed view URL only when the image provably belongs to this user;
-// otherwise null (the frontend already shows a "No photo" state).
-const viewUrlFor = async (record, userId) =>
-  (await canUseRecordImage(record, userId))
-    ? generateViewUrl(record.imageKey)
-    : null;
+// otherwise null (the frontend already shows a "No photo" state). Each
+// record is served from the storage that holds it (utils/storage.js). If
+// that storage is not configured (e.g. AWS keys removed while old S3
+// records exist), only this photo is missing; the list still loads.
+const viewUrlFor = async (record, userId) => {
+  if (!(await canUseRecordImage(record, userId))) return null;
+
+  try {
+    return await forProvider(providerOf(record)).viewUrl(record.imageKey);
+  } catch (err) {
+    console.error("View URL failed:", providerOf(record), err?.name);
+    return null;
+  }
+};
 
 
-const deleteS3Object = (imageKey) =>
-  s3.send(
-    new DeleteObjectCommand({
-      Bucket: process.env.AWS_BUCKET_NAME,
-      Key: imageKey
-    })
-  );
+const deleteStoredImage = (imageKey, provider) =>
+  forProvider(provider).deleteObject(imageKey);
 
 // Whether a save may delete `imageKey` (P5): only an object uploaded for
 // this save attempt (see isNewUploadKey) that no history record references.
@@ -155,16 +147,19 @@ router.post(
       }
 
 
-      // The browser uploaded the object directly to S3, so check the stored
-      // object itself before any record points at it (P5, S3 Option A).
+      // The browser uploaded the object directly to storage (S3 or
+      // Cloudinary, whichever is active), so check the stored object itself
+      // before any record points at it (P5, S3 Option A).
       // Order: ownership (above, no S3 call for foreign keys) → existence,
       // size and type → file signature → only then History.create.
+      const provider = activeProvider();
+
       let check;
 
       try {
 
         check =
-          await verifyUploadedImage(imageKey);
+          await forProvider(provider).verifyUpload(imageKey);
 
       } catch (checkErr) {
 
@@ -223,7 +218,7 @@ router.post(
 
           try {
 
-            await deleteS3Object(imageKey);
+            await deleteStoredImage(imageKey, provider);
 
           } catch (cleanupErr) {
 
@@ -280,7 +275,9 @@ router.post(
 
           avoidColors,
 
-          avoidColorsName
+          avoidColorsName,
+
+          storageProvider: provider
         });
 
       } catch (createErr) {
@@ -292,7 +289,7 @@ router.post(
 
           if (await mayDeleteUpload(imageKey, req.user._id)) {
 
-            await deleteS3Object(imageKey);
+            await deleteStoredImage(imageKey, provider);
           }
 
         } catch (cleanupErr) {
@@ -636,8 +633,9 @@ router.delete(
 
         try {
 
-          await deleteS3Object(
-            history.imageKey
+          await deleteStoredImage(
+            history.imageKey,
+            providerOf(history)
           );
 
         } catch (s3Err) {

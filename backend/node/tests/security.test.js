@@ -20,6 +20,12 @@ process.env.AWS_SECRET_ACCESS_KEY = "test-only-secret-key";
 process.env.AWS_BUCKET_NAME = "angelic-test-bucket";
 process.env.MAIL_USER = "sender@example.test";
 process.env.CONTACT_EMAIL = "contact@example.test";
+// S3 unless a test switches it; set before dotenv (routes/auth.js) can load a
+// developer's .env, which never overrides an existing value.
+process.env.STORAGE_PROVIDER = "s3";
+process.env.CLOUDINARY_CLOUD_NAME = "angelic-test-cloud";
+process.env.CLOUDINARY_API_KEY = "111111111111111";
+process.env.CLOUDINARY_API_SECRET = "test-only-cloudinary-secret";
 
 // ---------- nodemailer stub (before any route is loaded) ----------
 const sentMail = [];
@@ -984,4 +990,165 @@ test("authLimiter skips /chatbot-token; chatbotTokenLimiter allows 30 then 429",
     for (let i = 0; i < 30; i++) assert.equal((await fetch(c.url + "/x", { method: "POST" })).status, 200);
     assert.equal((await fetch(c.url + "/x", { method: "POST" })).status, 429);
   } finally { a.srv.close(); c.srv.close(); }
+});
+
+
+// ================= Cloudinary storage (STORAGE_PROVIDER=cloudinary) =================
+// The Cloudinary SDK is stubbed: nothing contacts Cloudinary.
+
+const cloudinarySdk = require("cloudinary").v2;
+const cloudObjects = new Map(); // public_id -> { bytes, format }
+const cloudCalls = [];
+let cloudFail = null; // error thrown by api.resource (credentials, outage)
+cloudinarySdk.api.resource = async (id, opts) => {
+  cloudCalls.push({ type: "resource", id, opts });
+  if (cloudFail) throw cloudFail;
+  const obj = cloudObjects.get(id);
+  if (!obj) throw { error: { message: "Resource not found", http_code: 404 } };
+  return { public_id: id, ...obj };
+};
+cloudinarySdk.uploader.destroy = async (id, opts) => {
+  cloudCalls.push({ type: "destroy", id, opts });
+  const had = cloudObjects.delete(id);
+  return { result: had ? "ok" : "not found" };
+};
+const cloudDestroys = () => cloudCalls.filter((c) => c.type === "destroy");
+
+const withCloudinary = async (fn) => {
+  process.env.STORAGE_PROVIDER = "cloudinary";
+  try { await fn(); } finally { process.env.STORAGE_PROVIDER = "s3"; cloudFail = null; }
+};
+
+test("Cloudinary: upload link is signed, scoped to the user's key, private, JPEG/PNG only", () => withCloudinary(async () => {
+  const r = await call("POST", "/api/upload/generate-url", { token: A.token, body: { fileType: "image/jpeg" } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.provider, "cloudinary");
+  assert.equal(r.body.uploadUrl, "https://api.cloudinary.com/v1_1/angelic-test-cloud/image/upload");
+  const f = r.body.uploadFields;
+  assert.equal(f.public_id, r.body.imageKey);
+  assert.ok(r.body.imageKey.startsWith(`users/${A.user._id}/`));
+  assert.equal(f.type, "authenticated");
+  assert.equal(f.allowed_formats, "jpg,png");
+  assert.equal(String(f.overwrite), "false");
+  const { api_key: apiKey, signature, ...signed } = f;
+  assert.equal(apiKey, process.env.CLOUDINARY_API_KEY);
+  assert.equal(signature, cloudinarySdk.utils.api_sign_request(signed, process.env.CLOUDINARY_API_SECRET));
+  assert.ok(!JSON.stringify(r.body).includes(process.env.CLOUDINARY_API_SECRET), "secret never sent");
+  assert.equal(r.body.imageUrl, null);
+}));
+
+test("Cloudinary: missing settings → 500 without details", async () => {
+  const saved = process.env.CLOUDINARY_API_SECRET;
+  delete process.env.CLOUDINARY_API_SECRET;
+  // The client is configured lazily once; load a fresh copy for this check.
+  const modPath = require.resolve("../utils/cloudinaryStorage");
+  const cached = require.cache[modPath];
+  delete require.cache[modPath];
+  try {
+    const fresh = require("../utils/cloudinaryStorage");
+    assert.throws(() => fresh.createUpload("users/x/1-a"), { name: "StorageNotConfigured" });
+  } finally {
+    process.env.CLOUDINARY_API_SECRET = saved;
+    require.cache[modPath] = cached;
+  }
+});
+
+test("Cloudinary: valid upload saves with storageProvider and a signed private view URL", () => withCloudinary(async () => {
+  const key = keyFor(A.user._id);
+  cloudObjects.set(key, { bytes: MAX, format: "jpg" });
+  s3Calls.length = 0;
+  const r = await saveKey(key);
+  assert.equal(r.status, 201);
+  const rec = db.history.find((h) => h.imageKey === key);
+  assert.equal(rec.storageProvider, "cloudinary");
+  assert.equal(s3Calls.length, 0, "S3 is not used");
+  const list = await call("GET", "/api/history/all", { token: A.token });
+  const item = list.body.data.find((h) => h.imageKey === key);
+  assert.match(item.imageUrl, /^https:\/\/res\.cloudinary\.com\/angelic-test-cloud\/image\/authenticated\/s--[A-Za-z0-9_-]{8}--\//);
+}));
+
+test("Cloudinary: too large / wrong format → rejected and the new upload is destroyed", () => withCloudinary(async () => {
+  const big = keyFor(A.user._id);
+  cloudObjects.set(big, { bytes: MAX + 1, format: "jpg" });
+  cloudCalls.length = 0;
+  const r1 = await saveKey(big);
+  assert.equal(r1.status, 413);
+  assert.equal(r1.body.code, "IMAGE_TOO_LARGE");
+  assert.deepEqual(cloudDestroys().map((c) => c.id), [big]);
+  assert.equal(recordsWith(big), 0);
+
+  const gif = keyFor(A.user._id);
+  cloudObjects.set(gif, { bytes: 1024, format: "gif" });
+  cloudCalls.length = 0;
+  const r2 = await saveKey(gif);
+  assert.equal(r2.status, 400);
+  assert.equal(r2.body.code, "IMAGE_TYPE_INVALID");
+  assert.deepEqual(cloudDestroys().map((c) => c.id), [gif]);
+}));
+
+test("Cloudinary: missing upload → 400 never destroyed; API failure → 500 fail closed", () => withCloudinary(async () => {
+  const missing = keyFor(A.user._id);
+  cloudCalls.length = 0;
+  const r1 = await saveKey(missing);
+  assert.equal(r1.status, 400);
+  assert.equal(r1.body.code, "IMAGE_NOT_FOUND");
+  assert.equal(cloudDestroys().length, 0);
+
+  const key = keyFor(A.user._id);
+  cloudObjects.set(key, { bytes: 1024, format: "jpg" });
+  cloudFail = { error: { message: "SECRET-CLOUDINARY-DETAIL", http_code: 401 } };
+  cloudCalls.length = 0;
+  const r2 = await saveKey(key);
+  assert.equal(r2.status, 500);
+  assert.equal(r2.body.code, "IMAGE_CHECK_FAILED");
+  assert.ok(!JSON.stringify(r2.body).includes("SECRET-CLOUDINARY-DETAIL"));
+  assert.equal(cloudDestroys().length, 0);
+  assert.equal(recordsWith(key), 0);
+}));
+
+test("Cloudinary: foreign key → 403 with no Cloudinary call", () => withCloudinary(async () => {
+  const bKey = keyFor(B.user._id);
+  cloudObjects.set(bKey, { bytes: 1024, format: "jpg" });
+  cloudCalls.length = 0;
+  assert.equal((await saveKey(bKey)).status, 403);
+  assert.equal(cloudCalls.length, 0);
+  assert.ok(cloudObjects.has(bKey));
+}));
+
+test("Cloudinary: delete goes to each record's own storage (old S3 records keep working)", () => withCloudinary(async () => {
+  const cKey = keyFor(A.user._id);
+  cloudObjects.set(cKey, { bytes: 1024, format: "png" });
+  const cRec = seedHistory(A.user._id, cKey);
+  cRec.storageProvider = "cloudinary";
+  const sKey = putObject(keyFor(A.user._id));
+  const sRec = seedHistory(A.user._id, sKey); // no storageProvider = S3
+
+  const got = await call("GET", `/api/history/${sRec._id}`, { token: A.token });
+  assert.match(got.body.data.imageUrl, /amazonaws\.com/, "old record still uses S3 view links");
+
+  cloudCalls.length = 0; s3Calls.length = 0;
+  assert.equal((await call("DELETE", `/api/history/delete/${cRec._id}`, { token: A.token })).status, 200);
+  assert.deepEqual(cloudDestroys().map((c) => c.id), [cKey]);
+  assert.equal(s3Calls.length, 0);
+
+  cloudCalls.length = 0; s3Calls.length = 0;
+  assert.equal((await call("DELETE", `/api/history/delete/${sRec._id}`, { token: A.token })).status, 200);
+  assert.deepEqual(s3Calls, [{ type: "DeleteObjectCommand", key: sKey }]);
+  assert.equal(cloudCalls.length, 0);
+}));
+
+test("Cloudinary: a record whose storage is not configured shows no photo, the list still loads", async () => {
+  const key = keyFor(A.user._id);
+  const rec = seedHistory(A.user._id, key);
+  rec.storageProvider = "cloudinary";
+  const cloud = require("../utils/storage").forProvider("cloudinary");
+  const realView = cloud.viewUrl;
+  cloud.viewUrl = async () => { throw Object.assign(new Error("x"), { name: "StorageNotConfigured" }); };
+  try {
+    const list = await call("GET", "/api/history/all", { token: A.token });
+    assert.equal(list.status, 200);
+    assert.equal(list.body.data.find((h) => h.imageKey === key).imageUrl, null);
+  } finally {
+    cloud.viewUrl = realView;
+  }
 });

@@ -30,7 +30,7 @@ import {
 
 import {
   generateUploadUrl,
-  uploadToS3
+  uploadImage
 } from "../../services/uploadService";
 
 import {
@@ -217,13 +217,12 @@ const Result = () => {
 
       const file = new File([blob], "analysis.jpg", { type: blob.type });
 
-      // GENERATE S3 URL
+      // SIGNED UPLOAD (S3 or Cloudinary, chosen by the server)
       const uploadData = await generateUploadUrl(file.type, token);
 
-      const { uploadUrl, imageKey } = uploadData;
+      const { imageKey } = uploadData;
 
-      // UPLOAD TO S3
-      await uploadToS3(uploadUrl, file);
+      await uploadImage(uploadData, file);
 
       // SAVE HISTORY
       await saveHistory({

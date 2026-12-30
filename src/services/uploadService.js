@@ -68,3 +68,47 @@ export const generateUploadUrl =
 
     return true;
   };
+
+// Cloudinary: signed multipart POST. Every field comes from Node
+// (/api/upload/generate-url) and is covered by its signature.
+export const uploadToCloudinary = async (
+
+  uploadUrl,
+  uploadFields,
+  file
+
+) => {
+
+  const form = new FormData();
+
+  Object.entries(uploadFields || {}).forEach(([key, value]) => {
+    form.append(key, String(value));
+  });
+
+  form.append("file", file);
+
+  const response =
+    await fetch(uploadUrl, { method: "POST", body: form });
+
+  if (!response.ok) {
+
+    console.error(
+      "Cloudinary upload failed:",
+      response.status
+    );
+
+    throw new Error(
+      "Image upload failed"
+    );
+  }
+
+  return true;
+};
+
+
+// Uploads with the method that matches the storage Node chose
+// (`provider`: "cloudinary" or "s3"; older servers send no provider = S3).
+export const uploadImage = (uploadData, file) =>
+  uploadData?.provider === "cloudinary"
+    ? uploadToCloudinary(uploadData.uploadUrl, uploadData.uploadFields, file)
+    : uploadToS3(uploadData.uploadUrl, file);

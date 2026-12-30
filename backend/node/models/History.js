@@ -30,6 +30,13 @@ const HistorySchema =
       type: Boolean
     },
 
+    // Where the image is stored (utils/storage.js). Records saved before
+    // this field existed have no value and are S3.
+    storageProvider: {
+      type: String,
+      enum: ["s3", "cloudinary"]
+    },
+
     imageUrl: {
       type: String
     },
